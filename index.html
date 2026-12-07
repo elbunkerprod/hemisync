@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hemi-Sync — Meditación Binaural</title>
+<meta name="theme-color" content="#080a0d">
+<link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080a0d;
+    --surface: rgba(255,255,255,0.038);
+    --surface-hover: rgba(255,255,255,0.065);
+    --border: rgba(255,255,255,0.075);
+    --border-bright: rgba(255,255,255,0.17);
+    --text: rgba(255,255,255,0.88);
+    --text-dim: rgba(255,255,255,0.38);
+    --text-muted: rgba(255,255,255,0.17);
+    --accent: #8ab4c2;
+    --accent-glow: rgba(138,180,194,0.22);
+    --delta: #6a7fad;
+    --theta: #7aa87a;
+    --alpha: #c2b07a;
+    --beta: #c27a7a;
+    --warn: #c2957a;
+    --pink: #c28ab4;
+    --pink-glow: rgba(194,138,180,0.2);
+  }
+
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 18%  8%, rgba(90,110,150,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 82% 92%, rgba(80,130,110,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(138,180,194,0.03) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 48px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* ── Header ── */
+  header { text-align: center; padding-bottom: 4px; }
+  header h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; }
+  header h1 em { font-style: italic; color: var(--accent); }
+  header .subtitle { margin-top: 6px; font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.22em; color: var(--text-muted); text-transform: uppercase; }
+  header .tagline  { margin-top: 4px; font-size: 1rem; font-weight: 300; color: var(--text-dim); font-style: italic; letter-spacing: 0.04em; }
+  .campus-link { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; margin-bottom: 8px; transition: color 0.2s; }
+  .campus-link:hover { color: var(--accent); }
+
+  /* ── Tuning Selector ── */
+  .tuning-selector { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tuning-btn { background: transparent; border: 1px solid var(--border); border-radius: 20px; padding: 7px 18px; font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); cursor: pointer; transition: all 0.22s; }
+  .tuning-btn:hover { background: var(--surface-hover); border-color: var(--border-bright); color: var(--text); }
+  .tuning-btn.active { background: rgba(138,180,194,0.08); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+  .tuning-btn.small { font-size: 0.5rem; padding: 5px 12px; letter-spacing: 0.09em; }
+  .tuning-btn.small.active { background: rgba(138,180,194,0.05); box-shadow: none; }
+
+  /* ── Microtonal note variants ── */
+  .note-btn.variant { background: rgba(255,255,255,0.01); border-color: rgba(255,255,255,0.03); padding: 10px 6px; }
+  .note-btn.variant:hover { background: var(--surface-hover); border-color: var(--border-bright); }
+  .note-btn.variant.active { background: rgba(138,180,194,0.07); border-color: var(--accent); color: var(--accent); }
+  .note-btn .note-micro { display: block; font-family: 'DM Mono', monospace; font-size: 0.48rem; color: var(--text-muted); margin-top: 1px; letter-spacing: 0.06em; }
+  .note-btn.active .note-micro { color: var(--accent); opacity: 0.55; }
+  .notes-grid.microtonal { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .notes-grid.microtonal .note-btn { padding: 11px 4px; }
+  .notes-grid.microtonal .note-btn .note-name { font-size: 1rem; }
+  .notes-grid.microtonal .note-btn .note-freq { font-size: 0.5rem; }
+
+  /* ── Card ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px 30px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color 0.3s; }
+  .card:hover { border-color: var(--border-bright); }
+  .card-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-label .badge { padding: 2px 8px; border-radius: 20px; border: 1px solid currentColor; font-size: 0.52rem; letter-spacing: 0.15em; }
+  .badge-new { color: var(--accent); }
+
+  /* ── Notes ── */
+  .notes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  .note-btn { background: transparent; border: 1px solid var(--border); border-radius: 13px; padding: 13px 8px; color: var(--text-dim); cursor: pointer; transition: all 0.2s; font-family: 'Cormorant Garamond', serif; text-align: center; }
+  .note-btn:hover { background: var(--surface-hover); border-color: var(--border-bright); color: var(--text); }
+  .note-btn.active { background: rgba(138,180,194,0.1); border-color: var(--accent); color: var(--accent); }
+  .note-btn .note-name { font-size: 1.25rem; font-weight: 300; display: block; }
+  .note-btn .note-freq { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--text-muted); display: block; margin-top: 3px; }
+  .note-btn.active .note-freq { color: var(--accent); opacity: 0.65; }
+
+  /* ── Beat ── */
+  .beat-display { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+  .beat-hz { font-size: 2.8rem; font-weight: 300; line-height: 1; }
+  .beat-unit { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; }
+  .beat-state { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 5px 12px; border-radius: 20px; border: 1px solid currentColor; }
+  .beat-state.delta { color: var(--delta); background: rgba(106,127,173,0.1); }
+  .beat-state.theta { color: var(--theta); background: rgba(122,168,122,0.1); }
+  .beat-state.alpha { color: var(--alpha); background: rgba(194,176,122,0.1); }
+  .beat-state.beta  { color: var(--beta);  background: rgba(194,122,122,0.1); }
+
+  /* ── Sliders ── */
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 2px; background: var(--border-bright); border-radius: 2px; outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); cursor: pointer; transition: box-shadow 0.2s; }
+  input[type=range]::-webkit-slider-thumb:hover { box-shadow: 0 0 18px var(--accent-glow); }
+  input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer; }
+  input[type=range].pink-slider::-webkit-slider-thumb { background: var(--pink); box-shadow: 0 0 10px var(--pink-glow); }
+  input[type=range].pink-slider::-webkit-slider-thumb:hover { box-shadow: 0 0 18px var(--pink-glow); }
+  input[type=range].pink-slider::-moz-range-thumb { background: var(--pink); }
+
+  .beat-zones { display: flex; justify-content: space-between; margin-top: 9px; flex-wrap: wrap; gap: 4px 0; }
+  .beat-zones span { font-family: 'DM Mono', monospace; font-size: 0.56rem; color: var(--text-muted); letter-spacing: 0.09em; }
+  .zone-info-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 0 2px; font-size: 0.7rem; vertical-align: middle; opacity: 0.5; transition: all 0.2s; line-height: 1; }
+  .zone-info-btn:hover { opacity: 1; color: var(--accent); }
+  .zone-info-btn.active { opacity: 1; color: var(--accent); }
+
+  .brainwave-panel { margin-top: 14px; padding: 18px 20px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; display: none; }
+  .brainwave-panel.visible { display: block; }
+  .bw-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .bw-symbol { font-family: 'DM Mono', monospace; font-size: 1.4rem; color: var(--accent); line-height: 1; }
+  .bw-label { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text); }
+  .bw-range { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 0.08em; }
+  .bw-state { font-size: 0.95rem; color: var(--text); margin-bottom: 8px; font-style: italic; line-height: 1.5; }
+  .bw-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.65; }
+
+  /* ── Mode ── */
+  .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .mode-btn { background: transparent; border: 1px solid var(--border); border-radius: 15px; padding: 15px 13px; color: var(--text-dim); cursor: pointer; transition: all 0.22s; font-family: 'DM Mono', monospace; text-align: left; display: flex; flex-direction: column; gap: 5px; position: relative; overflow: hidden; }
+  .mode-btn:hover { background: var(--surface-hover); border-color: var(--border-bright); color: var(--text); }
+  .mode-btn.active { background: rgba(138,180,194,0.07); border-color: var(--accent); color: var(--text); }
+  .mode-btn[data-mode="binaural"]::after { content: 'RECOMENDADO'; position: absolute; top: 9px; right: 10px; font-size: 0.44rem; letter-spacing: 0.13em; color: var(--accent); opacity: 0.6; }
+  .mode-icon { margin-bottom: 1px; }
+  .mode-title { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .mode-desc  { font-size: 0.58rem; letter-spacing: 0.03em; color: var(--text-muted); line-height: 1.5; font-family: 'Cormorant Garamond', serif; }
+  .mode-btn.active .mode-desc { color: var(--text-dim); }
+
+  .mode-warning { display: none; align-items: flex-start; gap: 9px; padding: 11px 15px; margin-top: 13px; background: rgba(194,149,122,0.06); border: 1px solid rgba(194,149,122,0.2); border-radius: 11px; }
+  .mode-warning.visible { display: flex; }
+  .mode-warning p { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--warn); line-height: 1.6; letter-spacing: 0.04em; }
+
+  /* ── Modulation controls card ── */
+  .mod-grid { display: grid; gap: 20px; }
+  .mod-row { display: flex; flex-direction: column; gap: 9px; }
+  .mod-header { display: flex; align-items: center; justify-content: space-between; }
+  .mod-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); display: flex; align-items: center; gap: 8px; }
+  .mod-label svg { opacity: 0.7; }
+  .mod-value { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text-dim); }
+  .mod-desc { font-size: 0.82rem; color: var(--text-muted); font-style: italic; line-height: 1.4; margin-top: 2px; }
+
+  /* Toggle switch */
+  .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+  .toggle { position: relative; width: 36px; height: 20px; cursor: pointer; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track { position: absolute; inset: 0; background: rgba(255,255,255,0.1); border: 1px solid var(--border-bright); border-radius: 20px; transition: all 0.25s; }
+  .toggle input:checked + .toggle-track { background: rgba(138,180,194,0.25); border-color: var(--accent); }
+  .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-dim); transition: all 0.25s; }
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(16px); background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+  .toggle-lbl { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ── Divider ── */
+  .mod-divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+  /* ── Freq boxes ── */
+  .freq-row { display: flex; gap: 11px; margin-top: 4px; }
+  .freq-box { flex: 1; background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 11px; padding: 13px 15px; text-align: center; transition: all 0.3s; }
+  .freq-box .side-label { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+  .freq-box .freq-val { font-family: 'DM Mono', monospace; font-size: 1rem; }
+  .freq-box.left-ear  { border-color: rgba(106,127,173,0.32); }
+  .freq-box.left-ear .freq-val  { color: var(--delta); }
+  .freq-box.right-ear { border-color: rgba(122,168,122,0.32); }
+  .freq-box.right-ear .freq-val { color: var(--theta); }
+  .freq-box.muted { opacity: 0.28; filter: grayscale(0.7); }
+  .freq-box.same-freq { border-color: var(--border); }
+  .freq-box.same-freq .freq-val { color: var(--text-dim); font-size: 0.8rem; }
+
+  /* LFO live indicator */
+  .lfo-indicator { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .lfo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.3; transition: opacity 0.1s; flex-shrink: 0; }
+  .lfo-dot.active { box-shadow: 0 0 6px var(--accent-glow); }
+  .lfo-bar-wrap { flex: 1; height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .lfo-bar { height: 100%; width: 50%; background: linear-gradient(90deg, transparent, var(--accent), transparent); border-radius: 2px; transition: none; }
+  .lfo-text { font-family: 'DM Mono', monospace; font-size: 0.56rem; color: var(--text-muted); letter-spacing: 0.1em; min-width: 72px; text-align: right; }
+
+  /* ── Visualizer ── */
+  .visualizer-wrap { position: relative; overflow: hidden; border-radius: 13px; background: rgba(0,0,0,0.35); border: 1px solid var(--border); }
+  #waveCanvas { display: block; width: 100%; height: 140px; }
+  .vis-overlay { position: absolute; bottom: 9px; right: 13px; font-family: 'DM Mono', monospace; font-size: 0.56rem; color: var(--text-muted); letter-spacing: 0.14em; }
+  .vis-mode-tag { position: absolute; top: 9px; left: 13px; font-family: 'DM Mono', monospace; font-size: 0.52rem; color: var(--text-muted); letter-spacing: 0.12em; opacity: 0.7; }
+
+  /* ── Playback ── */
+  .controls-row { display: flex; align-items: center; gap: 18px; }
+  #playBtn { width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--border-bright); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; flex-shrink: 0; position: relative; overflow: hidden; }
+  #playBtn::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at center, var(--accent-glow), transparent 70%); opacity: 0; transition: opacity 0.3s; }
+  #playBtn:hover::before { opacity: 1; }
+  #playBtn:hover { border-color: var(--accent); transform: scale(1.05); }
+  #playBtn.playing { border-color: var(--accent); background: rgba(138,180,194,0.09); }
+  #playBtn.playing::before { opacity: 1; }
+  #playBtn svg { position: relative; z-index: 1; }
+
+  .vol-group { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+  .vol-group label { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .vol-group label span { color: var(--text-dim); }
+
+  .pulse-ring { position: absolute; width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--accent); opacity: 0; pointer-events: none; }
+  .playing .pulse-ring { animation: pulse-out 2s ease-out infinite; }
+  @keyframes pulse-out { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(2.3); opacity: 0; } }
+
+  /* ── Note bar ── */
+  .note-bar { display: flex; align-items: center; gap: 10px; padding: 12px 17px; background: rgba(138,180,194,0.04); border: 1px solid rgba(138,180,194,0.1); border-radius: 12px; }
+  .note-bar svg { flex-shrink: 0; opacity: 0.55; }
+  .note-bar p { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--text-dim); line-height: 1.65; letter-spacing: 0.04em; }
+
+  /* ── Download ── */
+  .download-row { display: flex; flex-direction: column; gap: 16px; }
+  .dur-group { display: flex; flex-direction: column; gap: 9px; }
+  .dur-group label { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .dur-group label span { color: var(--text-dim); }
+  #downloadBtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px 24px; border-radius: 14px; border: 1px solid var(--accent); background: rgba(138,180,194,0.08); color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; transition: all 0.25s; }
+  #downloadBtn:hover { background: rgba(138,180,194,0.15); box-shadow: 0 0 16px var(--accent-glow); }
+  #downloadBtn:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; }
+  #downloadBtn .spinner { display: none; width: 14px; height: 14px; border: 2px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  #downloadBtn.rendering .spinner { display: inline-block; }
+  #downloadBtn.rendering .btn-text-normal { display: none; }
+  #downloadBtn.rendering .btn-text-rendering { display: inline; }
+  #downloadBtn .btn-text-rendering { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .download-info { font-family: 'DM Mono', monospace; font-size: 0.55rem; color: var(--text-muted); text-align: center; letter-spacing: 0.06em; line-height: 1.5; }
+
+  /* ── Manual ── */
+  .manual-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: transparent; border: 1px solid var(--border); border-radius: 14px; color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.25s; }
+  .manual-toggle:hover { border-color: var(--border-bright); color: var(--text); background: var(--surface-hover); }
+  .manual-toggle svg { transition: transform 0.3s; }
+  .manual-toggle.open svg { transform: rotate(180deg); }
+  .manual-content { display: none; margin-top: 16px; }
+  .manual-content.open { display: block; }
+  .manual-content h3 { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin: 24px 0 12px; }
+  .manual-content h3:first-child { margin-top: 0; }
+  .manual-content h4 { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); margin: 16px 0 8px; }
+  .manual-content p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 10px; }
+  .manual-content p strong { color: var(--text); }
+  .manual-content em { color: var(--text); font-style: italic; }
+  .manual-table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 0.78rem; }
+  .manual-table th { font-family: 'DM Mono', monospace; font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .manual-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text-dim); line-height: 1.5; }
+  .manual-table tr:last-child td { border-bottom: none; }
+  .manual-warn { padding: 12px 16px; border-radius: 11px; margin: 14px 0; font-size: 0.82rem; line-height: 1.6; }
+  .manual-warn.caution { background: rgba(194,149,122,0.06); border: 1px solid rgba(194,149,122,0.2); color: var(--warn); }
+  .manual-warn.info { background: rgba(138,180,194,0.05); border: 1px solid rgba(138,180,194,0.15); color: var(--accent); }
+  .manual-warn.danger { background: rgba(194,122,122,0.06); border: 1px solid rgba(194,122,122,0.2); color: var(--beta); }
+  .manual-warn strong { display: block; font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; }
+  .manual-content ul { margin: 8px 0 12px; padding-left: 20px; }
+  .manual-content li { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 5px; }
+  .manual-content li strong { color: var(--text); }
+  .manual-content a.pdf-ref { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); cursor: pointer; transition: all 0.2s; }
+  .manual-content a.pdf-ref:hover { border-bottom-style: solid; color: #fff; }
+  .manual-img { width: 100%; max-width: 500px; border-radius: 12px; margin: 16px auto; display: block; border: 1px solid var(--border); }
+  .graph-canvas { width: 100%; max-width: 600px; border-radius: 12px; margin: 16px auto; display: block; border: 1px solid var(--border); background: rgba(0,0,0,0.35); }
+  .graph-caption { font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-top: -8px; margin-bottom: 16px; font-family: 'DM Mono', monospace; }
+
+  /* ── Beta Alta Warning ── */
+  .beta-alta-warn { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 11px; background: rgba(194,122,122,0.08); border: 1px solid rgba(194,122,122,0.3); animation: warnPulse 1.5s ease-in-out infinite; }
+  .beta-alta-warn.visible { display: block; }
+  .beta-alta-warn strong { display: block; font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--beta); margin-bottom: 4px; }
+  .beta-alta-warn p { font-size: 0.8rem; color: var(--text-dim); line-height: 1.5; margin: 0; }
+  @keyframes warnPulse { 0%,100% { border-color: rgba(194,122,122,0.3); } 50% { border-color: rgba(194,122,122,0.65); } }
+
+  /* ── PDF Modal ── */
+  .pdf-modal-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .pdf-modal-overlay.open { display: flex; }
+  .pdf-modal { position: relative; width: 100%; max-width: 900px; height: 90vh; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+  .pdf-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+  .pdf-modal-close { background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 0 4px; transition: color 0.2s; }
+  .pdf-modal-close:hover { color: var(--text); }
+  .pdf-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; border-bottom: 1px solid var(--border); background: var(--surface); gap: 8px; }
+  .pdf-tool-link { font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; transition: all 0.2s; }
+  .pdf-tool-link:hover { color: var(--accent); border-color: var(--accent); background: rgba(138,180,194,0.06); }
+  .pdf-modal embed { flex: 1; width: 100%; border: none; background: #fff; min-height: 0; }
+
+  /* ── Ramp ── */
+  .ramp-progress { height: 4px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .ramp-progress-bar { height: 100%; width: 0%; border-radius: 3px; transition: width 0.4s; }
+  .ramp-progress-bar.active { background: linear-gradient(90deg, #c27a7a, #c2b07a, #7aa87a); }
+  .ramp-progress-bar.complete { background: #7aa87a; }
+  .ramp-status { font-family: 'DM Mono', monospace; font-size: 0.55rem; color: var(--text-dim); text-align: center; letter-spacing: 0.08em; margin-top: 6px; }
+  #rampControls { transition: opacity 0.3s; }
+
+  @media (max-width: 480px) {
+    .notes-grid { grid-template-columns: repeat(3, 1fr); }
+    .notes-grid.microtonal { grid-template-columns: repeat(4, 1fr); }
+    .mode-grid  { grid-template-columns: 1fr; }
+    .card { padding: 18px 16px; }
+    .container { padding: 28px 14px 56px; }
+  }
+</style>
+<style>
+  :root { --tesla: #c2a8e8; }
+  .container { padding-bottom: 170px; }
+
+  /* Botón flotante de play */
+  #fabPlay { position: fixed; bottom: 80px; right: 20px; z-index: 1000; width: 64px; height: 64px; border-radius: 50%; border: none; background: var(--accent); color: #000; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.4); transition: transform .2s; }
+  #fabPlay:hover { transform: scale(1.06); }
+
+  /* Módulo de notas */
+  .sub-label { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .btn-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .sep { height: 1px; background: var(--border); margin: 16px 0; }
+  .manual-hz { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-family: 'DM Mono', monospace; }
+  .manual-hz .k { font-size: 0.5rem; color: var(--text-muted); letter-spacing: 0.05em; }
+  .manual-hz .u { font-size: 0.48rem; color: var(--text-dim); }
+  .manual-hz .found { font-size: 0.5rem; color: var(--accent); margin-left: 4px; }
+  .hz-input { background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.5rem; text-align: center; outline: none; }
+  .hz-input.w90 { width: 90px; } .hz-input.w70 { width: 70px; }
+  .notes-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .nb { background: transparent; border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; color: var(--text-dim); cursor: pointer; font-family: 'Cormorant Garamond', serif; text-align: center; transition: all .2s; }
+  .nb.root { padding: 10px 4px; }
+  .nb:hover { background: var(--surface-hover); border-color: var(--border-bright); }
+  .nb.active { background: rgba(138,180,194,0.12); border-color: var(--accent); color: var(--accent); }
+  .nb .n { font-size: 0.85rem; font-weight: 300; display: block; }
+  .nb.root .n { font-size: 1rem; }
+  .nb .c { display: block; font-family: 'DM Mono', monospace; font-size: 0.4rem; margin-top: 1px; }
+  .nb .f { display: block; font-family: 'DM Mono', monospace; font-size: 0.48rem; margin-top: 2px; }
+
+  /* Tesla */
+  .tesla-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+  .tesla-btn { padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); background: transparent; color: rgba(255,255,255,0.35); font-family: 'DM Mono', monospace; font-size: 0.5rem; cursor: pointer; text-align: center; transition: all .2s; }
+  .tesla-btn .t1 { font-size: 0.65rem; margin-bottom: 2px; }
+  .tesla-btn .t2 { font-size: 0.4rem; opacity: .6; }
+  .tesla-btn .t3 { font-size: 0.35rem; margin-top: 4px; opacity: .6; }
+  .tesla-btn.active { border-color: var(--accent); background: rgba(138,180,194,0.08); color: var(--accent); }
+  .tesla-btn.active.is-tesla { border-color: var(--tesla); background: rgba(194,168,232,0.08); color: var(--tesla); }
+
+  .bw-close { margin-left: auto; background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.5rem; }
+  .num-inline { display: flex; align-items: center; gap: 4px; }
+  .range-pad { margin-bottom: 9px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <a class="campus-link" href="https://www.campus.elbunker.com.ar" target="_blank" rel="noopener">campus.elbunker.com.ar</a>
+    <a class="campus-link" href="https://www.elbunker.com.ar" target="_blank" rel="noopener">elbunker.com.ar</a>
+    <h1>Hemi·<em>Sync</em></h1>
+    <p class="subtitle">Sistema Binaural Avanzado</p>
+    <p class="tagline">Ruido rosa · Barrido LFO · Modulación isocrónica</p>
+  </header>
+
+  <!-- ── REPRODUCTOR ── -->
+  <div class="card" style="text-align:center;padding:14px 18px">
+    <div class="card-label" style="justify-content:center;margin-bottom:6px">Reproductor</div>
+    <div id="playerStatus" style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--text-dim)">Detenido</div>
+  </div>
+
+  <!-- ── MÓDULO DE FRECUENCIA (NOTAS) ── -->
+  <div class="card">
+    <div class="card-label">Módulo de Frecuencia (Notas)</div>
+
+    <div>
+      <div class="sub-label">① Sistema de Afinación</div>
+      <div class="btn-row" id="tuningRow">
+        <button class="tuning-btn active" data-tuning="equal">12-TET</button>
+        <button class="tuning-btn" data-tuning="pythagorean">Pitagórica</button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div>
+      <div class="sub-label">② Referencia de Afinación</div>
+      <div class="btn-row" id="pitchRow">
+        <button class="tuning-btn small active" data-pitch="440">A₄ 440 Hz</button>
+        <button class="tuning-btn small" data-pitch="432">A₄ 432 Hz</button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div>
+      <div class="sub-label">
+        <span>③ Nota Base (Frecuencia Central)</span>
+        <span class="toggle-wrap">
+          <label class="toggle"><input type="checkbox" id="microToggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          <span class="toggle-lbl" id="microLabel">36-EDO</span>
+        </span>
+      </div>
+      <div class="manual-hz">
+        <span class="k">Frecuencia manual:</span>
+        <input type="number" class="hz-input w90" id="manualHz" step="0.1" value="200.0">
+        <span class="u">Hz</span>
+        <span class="found" id="manualFound"></span>
+      </div>
+      <div class="notes-grid4" id="notesGrid"></div>
+    </div>
+  </div>
+
+  <!-- ── TESLA ── -->
+  <div class="card">
+    <div class="card-label">Frecuencias de Tesla (independiente de la escala)</div>
+    <div class="tesla-grid" id="teslaGrid"></div>
+  </div>
+
+  <!-- ── BATIDO ── -->
+  <div class="card">
+    <div class="card-label">Frecuencia de Batido Binaural</div>
+    <div class="beat-display">
+      <span class="beat-hz" id="beatDisplay">4</span>
+      <span class="beat-unit">Hz</span>
+      <span class="beat-state delta" id="brainState">Delta</span>
+    </div>
+    <input type="range" id="beatSlider" min="0.5" max="50" step="0.5" value="4">
+    <div class="beat-zones">
+      <span>δ Delta 1–4 <button class="zone-info-btn" data-zone="delta" aria-label="Info Delta">ⓘ</button></span>
+      <span>θ Theta 4–8 <button class="zone-info-btn" data-zone="theta" aria-label="Info Theta">ⓘ</button></span>
+      <span>α Alpha 8–12 <button class="zone-info-btn" data-zone="alpha" aria-label="Info Alpha">ⓘ</button></span>
+      <span>β Beta 12–30 <button class="zone-info-btn" data-zone="beta" aria-label="Info Beta">ⓘ</button></span>
+      <span>γ Gamma 30+ <button class="zone-info-btn" data-zone="gamma" aria-label="Info Gamma">ⓘ</button></span>
+    </div>
+    <div class="brainwave-panel" id="brainwavePanel">
+      <div class="bw-header">
+        <span class="bw-symbol" id="bwSymbol"></span>
+        <span class="bw-label" id="bwLabel"></span>
+        <span class="bw-range" id="bwRange"></span>
+        <button class="bw-close" id="bwClose" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="bw-state" id="bwState"></div>
+      <div class="bw-desc" id="bwDesc"></div>
+    </div>
+    <div class="beta-alta-warn" id="betaAltaWarning">
+      <strong>⚠ Zona de Riesgo: Beta Alta (20–30 Hz)</strong>
+      <p>Este rango puede inducir estrés, ansiedad y fatiga cortical sostenida. No se recomienda su uso en meditación o desarrollo personal sin supervisión clínica.</p>
+    </div>
+  </div>
+
+  <!-- ── MODO DE ESCUCHA (L / R) ── -->
+  <div class="card">
+    <div class="card-label">Modo de Escucha</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="binaural" aria-pressed="true">
+        <div class="mode-icon">
+          <svg width="28" height="18" viewBox="0 0 28 18" fill="none">
+            <rect x="0" y="4" width="10" height="10" rx="3" fill="var(--delta)" opacity="0.85"/>
+            <rect x="18" y="4" width="10" height="10" rx="3" fill="var(--theta)" opacity="0.85"/>
+            <text x="5" y="13" text-anchor="middle" font-size="7" fill="white" opacity="0.9" font-family="monospace">L</text>
+            <text x="23" y="13" text-anchor="middle" font-size="7" fill="white" opacity="0.9" font-family="monospace">R</text>
+            <line x1="10" y1="9" x2="18" y2="9" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="2 2"/>
+          </svg>
+        </div>
+        <div class="mode-title">Binaural L / R</div>
+        <div class="mode-desc">El batido lo decodifica el cerebro. Requiere auriculares.</div>
+      </button>
+      <button class="mode-btn" data-mode="mono" aria-pressed="false">
+        <div class="mode-icon">
+          <svg width="28" height="18" viewBox="0 0 28 18" fill="none">
+            <rect x="0" y="4" width="10" height="10" rx="3" fill="rgba(255,255,255,0.22)"/>
+            <rect x="18" y="4" width="10" height="10" rx="3" fill="rgba(255,255,255,0.22)"/>
+            <text x="5" y="13" text-anchor="middle" font-size="7" fill="white" opacity="0.6" font-family="monospace">L</text>
+            <text x="23" y="13" text-anchor="middle" font-size="7" fill="white" opacity="0.6" font-family="monospace">R</text>
+            <text x="14" y="12" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="monospace">≈</text>
+          </svg>
+        </div>
+        <div class="mode-title">Ambos — Mono</div>
+        <div class="mode-desc">Batido acústico en el transductor. Sin efecto binaural.</div>
+      </button>
+      <button class="mode-btn" data-mode="left-only" aria-pressed="false">
+        <div class="mode-icon">
+          <svg width="28" height="18" viewBox="0 0 28 18" fill="none">
+            <rect x="0" y="4" width="10" height="10" rx="3" fill="var(--delta)" opacity="0.85"/>
+            <rect x="18" y="4" width="10" height="10" rx="3" fill="rgba(255,255,255,0.06)"/>
+            <text x="5" y="13" text-anchor="middle" font-size="7" fill="white" opacity="0.9" font-family="monospace">L</text>
+            <text x="23" y="13" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.2)" font-family="monospace">—</text>
+          </svg>
+        </div>
+        <div class="mode-title">Solo Izquierdo</div>
+        <div class="mode-desc">Frecuencia baja en canal L. Modo de verificación.</div>
+      </button>
+      <button class="mode-btn" data-mode="right-only" aria-pressed="false">
+        <div class="mode-icon">
+          <svg width="28" height="18" viewBox="0 0 28 18" fill="none">
+            <rect x="0" y="4" width="10" height="10" rx="3" fill="rgba(255,255,255,0.06)"/>
+            <rect x="18" y="4" width="10" height="10" rx="3" fill="var(--theta)" opacity="0.85"/>
+            <text x="5" y="13" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.2)" font-family="monospace">—</text>
+            <text x="23" y="13" text-anchor="middle" font-size="7" fill="white" opacity="0.9" font-family="monospace">R</text>
+          </svg>
+        </div>
+        <div class="mode-title">Solo Derecho</div>
+        <div class="mode-desc">Frecuencia alta en canal R. Modo de verificación.</div>
+      </button>
+    </div>
+    <div class="mode-warning" id="modeWarning">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.5" style="flex-shrink:0;margin-top:1px">
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <p id="modeWarningText"></p>
+    </div>
+  </div>
+
+  <!-- ── CAPAS DE MODULACIÓN ── -->
+  <div class="card">
+    <div class="card-label">Capas de Modulación <span class="badge badge-new">HEMI-SYNC</span></div>
+    <div class="mod-grid">
+
+      <div class="mod-row">
+        <div class="mod-header"><div class="mod-label">Ruido Rosa</div><div class="mod-value" id="pinkDisplay">20%</div></div>
+        <input type="range" class="pink-slider" id="pinkSlider" min="0" max="1" step="0.01" value="0.2">
+        <p class="mod-desc">Enmascaramiento de fondo — suaviza el tono puro y reduce la fatiga auditiva.</p>
+      </div>
+
+      <div class="mod-divider"></div>
+
+      <div class="mod-row">
+        <div class="mod-header">
+          <div class="mod-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M2 12 Q6 4 10 12 Q14 20 18 12 Q20 8 22 12"/></svg>
+            Barrido LFO
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="lfoToggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="lfoToggleLabel">ON</span>
+          </div>
+        </div>
+        <div class="mod-header">
+          <div class="mod-label">Período del ciclo</div>
+          <div class="mod-value" id="lfoPeriodDisplay">12 s</div>
+        </div>
+        <input type="range" id="lfoPeriodSlider" min="4" max="60" step="1" value="12">
+        <p class="mod-desc">Oscila la nota base ±2 Hz de forma cíclica y lenta. La diferencia de batido entre oídos se mantiene exacta en todo momento.</p>
+        <div class="lfo-indicator" id="lfoIndicator" style="opacity:0.3">
+          <div class="lfo-dot" id="lfoDot"></div>
+          <div class="lfo-bar-wrap"><div class="lfo-bar" id="lfoBar"></div></div>
+          <div class="lfo-text" id="lfoText">fc = 200.00 Hz</div>
+        </div>
+      </div>
+
+      <div class="mod-divider"></div>
+
+      <div class="mod-row">
+        <div class="mod-header">
+          <div class="mod-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--alpha)" stroke-width="1.5"><path d="M2 18 Q4 8 6 18 Q8 8 10 18 Q12 8 14 18 Q16 8 18 18 Q20 8 22 18"/></svg>
+            Tremolo Isocrónico
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="amToggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="amToggleLabel">ON</span>
+          </div>
+        </div>
+        <div class="mod-header">
+          <div class="mod-label">Profundidad</div>
+          <div class="mod-value" id="amDepthDisplay">12%</div>
+        </div>
+        <input type="range" id="amDepthSlider" min="0" max="1" step="0.01" value="0.12">
+        <p class="mod-desc">Modulación de amplitud sincronizada exactamente con el batido (ej. 4 Hz → tremolo a 4 Hz). Refuerza el pulso isocrónico sin ser intrusivo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RECORRIDO DE DESCENSO ── -->
+  <div class="card">
+    <div class="card-label">
+      Recorrido de Descenso
+      <span class="toggle-wrap" style="margin-left:auto">
+        <label class="toggle"><input type="checkbox" id="rampToggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        <span class="toggle-lbl" id="rampToggleLabel">OFF</span>
+      </span>
+    </div>
+    <div class="mod-grid" id="rampControls" style="opacity:0.35;pointer-events:none">
+      <p class="mod-desc">El batido asciende o desciende automáticamente entre la frecuencia inicial y final, guiando la mente a través de un recorrido hipnagógico suave y progresivo.</p>
+      <div class="mod-divider"></div>
+      <div class="mod-row">
+        <div class="mod-header"><div class="mod-label">Frecuencia Inicial</div><div class="mod-value" id="rampStartDisplay">14 Hz</div></div>
+        <input type="range" id="rampStartSlider" min="0.5" max="50" step="0.5" value="14">
+      </div>
+      <div class="mod-row">
+        <div class="mod-header"><div class="mod-label">Frecuencia Final</div><div class="mod-value" id="rampEndDisplay">5 Hz</div></div>
+        <input type="range" id="rampEndSlider" min="0.5" max="50" step="0.5" value="5">
+      </div>
+      <div class="mod-row">
+        <div class="mod-header"><div class="mod-label">Duración del barrido</div><div class="mod-value" id="rampDurDisplay">5 min</div></div>
+        <input type="range" id="rampDurSlider" min="1" max="20" step="1" value="5">
+      </div>
+      <div class="mod-divider"></div>
+      <div class="ramp-progress"><div class="ramp-progress-bar active" id="rampProgressBar"></div></div>
+      <div class="ramp-status" id="rampStatus">Inactivo</div>
+    </div>
+  </div>
+
+  <!-- ── CAPAS ARMÓNICAS ── -->
+  <div class="card">
+    <div class="card-label">Capas Armónicas</div>
+    <div class="mod-grid">
+
+      <div class="mod-row">
+        <div class="mod-header">
+          <div class="mod-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--delta)" stroke-width="1.5"><path d="M2 12h4M8 6l2 2M14 2v4M18 6l2-2M22 12h-4"/><circle cx="12" cy="12" r="6" opacity="0.5"/></svg>
+            Capa 2 — Armónica 2f <span class="badge badge-new" style="font-size:0.45rem">×2</span>
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="layer2Toggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="layer2ToggleLabel">ON</span>
+          </div>
+        </div>
+        <p class="mod-desc">Duplica la portadora y el batido (<em>f</em> → <em>2f</em>, <em>Δ</em> → <em>2Δ</em>). Refuerza el arrastre evitando la habituación.</p>
+        <div class="mod-header"><div class="mod-label">Volumen relativo</div><div class="mod-value" id="layer2GainDisplay">50%</div></div>
+        <input type="range" id="layer2GainSlider" min="0" max="1" step="0.01" value="0.5">
+      </div>
+
+      <div class="mod-divider"></div>
+
+      <div class="mod-row">
+        <div class="mod-header">
+          <div class="mod-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="1.5"><path d="M4 12h3M10 6l1.5 1.5M17 2v3M20 6l1.5-1.5M22 12h-3"/><circle cx="12" cy="12" r="5" opacity="0.4"/></svg>
+            Capa 3 — Portadora Independiente
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="layer3Toggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="layer3ToggleLabel">ON</span>
+          </div>
+        </div>
+        <p class="mod-desc">Añade un par de frecuencias independiente con su propio batido. Crea una red de arrastre multicapa más compleja.</p>
+        <div class="mod-header">
+          <div class="mod-label">Portadora</div>
+          <div class="mod-value num-inline"><input type="number" class="hz-input w70" id="layer3CarrierNum" value="250">Hz</div>
+        </div>
+        <input type="range" id="layer3CarrierSlider" min="80" max="1000" step="1" value="250">
+        <div class="mod-header"><div class="mod-label">Batido</div><div class="mod-value" id="layer3BeatDisplay">4 Hz</div></div>
+        <input type="range" id="layer3BeatSlider" min="0.5" max="50" step="0.5" value="4">
+        <div class="mod-header"><div class="mod-label">Volumen relativo</div><div class="mod-value" id="layer3GainDisplay">50%</div></div>
+        <input type="range" id="layer3GainSlider" min="0" max="1" step="0.01" value="0.5">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FRECUENCIAS INDIVIDUALES (L / R) ── -->
+  <div class="card">
+    <div class="card-label">Frecuencias Individuales</div>
+    <div class="freq-row">
+      <div class="freq-box left-ear" id="leftBox">
+        <div class="side-label">← Izquierdo</div>
+        <div class="freq-val" id="leftFreq">198.00 Hz</div>
+      </div>
+      <div class="freq-box right-ear" id="rightBox">
+        <div class="side-label">Derecho →</div>
+        <div class="freq-val" id="rightFreq">202.00 Hz</div>
+      </div>
+    </div>
+    <div class="lfo-indicator" id="lfoIndicator2" style="opacity:0.3">
+      <div class="lfo-dot" id="lfoDot2"></div>
+      <div class="lfo-bar-wrap"><div class="lfo-bar" id="lfoBar2"></div></div>
+      <div class="lfo-text" id="lfoText2">fc = 200.00 Hz</div>
+    </div>
+  </div>
+
+  <!-- ── VISUALIZADOR ── -->
+  <div class="card" style="padding: 18px 18px 14px;">
+    <div class="card-label">Visualizador en Vivo</div>
+    <div class="visualizer-wrap">
+      <canvas id="waveCanvas"></canvas>
+      <div class="vis-mode-tag" id="visModeTag">BINAURAL</div>
+      <div class="vis-overlay" id="visLabel">DELTA · 4 Hz</div>
+    </div>
+  </div>
+
+  <!-- ── EXPORTAR ── -->
+  <div class="card">
+    <div class="card-label">Exportar Audio</div>
+    <div class="download-row">
+      <div class="dur-group">
+        <label>Duración <span id="durDisplay">5 min</span></label>
+        <input type="range" id="durSlider" min="1" max="30" value="5" step="1">
+      </div>
+      <button id="downloadBtn">
+        <span class="spinner"></span>
+        <svg class="btn-text-normal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-text-normal">Descargar WAV</span>
+        <span class="btn-text-rendering">Renderizando…</span>
+      </button>
+      <div class="download-info">WAV estéreo 44100 Hz · 16-bit</div>
+    </div>
+  </div>
+
+  <div class="note-bar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3z"/><path d="M3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+    <p id="headphonesNote"></p>
+  </div>
+
+  <!-- ── MANUAL DE USO ── -->
+  <div class="card" id="manualCard">
+    <button class="manual-toggle" id="manualToggle" aria-expanded="false">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+      Guía de Uso Seguro y Optimización Neuroacústica
+    </button>
+    <div class="manual-content" id="manualContent">
+
+      <p style="font-size:0.85rem;color:var(--text-dim);line-height:1.7">Para garantizar una experiencia efectiva de arrastre cerebral (<em>brainwave entrainment</em>) y proteger tu salud, seguí estrictamente las siguientes pautas técnicas y clínicas.</p>
+
+      <h3>1. Fundamento en la Sincronización Hemisférica</h3>
+      <p>El sistema Hemi-Sync se basa en la <strong>sincronización de ondas cerebrales entre los hemisferios izquierdo y derecho</strong>, logrando un estado de conciencia alterada y de alta coherencia neuronal (<a class="pdf-ref" data-page="6" href="#">CIA‑RDP96‑00788R001700210016‑5, p. 6</a>). Este estado permite un enfoque concentrado de la mente, movilizando la energía cerebral de forma coherente —similar a un <strong>haz láser frente a una lámpara</strong>—, maximizando la eficiencia del procesamiento cognitivo y perceptual.</p>
+      <p>La <strong>sincronización hemisférica</strong> posibilita el acceso a información y estados no ordinarios de conciencia, basándose en el modelo neurofisiológico de estímulo cruzado entre ambos hemisferios a través del cuerpo calloso. El batido binaural actúa como un <em>«puente de frecuencia»</em> que fuerza la integración rítmica de ambas cortezas cerebrales.</p>
+
+      <img src="imagenes/diagrama_de_sincronizacion.jpg" alt="Diagrama de sincronización hemisférica" class="manual-img" onerror="this.style.display='none'">
+
+      <canvas class="graph-canvas" id="graphBinaural" width="600" height="180"></canvas>
+      <p class="graph-caption">Oído izquierdo (f₁) y oído derecho (f₂) generan un batido percibido a |f₁ − f₂|</p>
+
+      <h3>2. Justificación Científica y Modelos Biomédicos</h3>
+      <p>El sistema se apoya en modelos biomédicos y biofísicos desarrollados por <strong>Itzhak Bentov</strong> para entender cómo el cerebro y la conciencia interactúan en estos estados (<a class="pdf-ref" data-page="1" href="#">CIA‑RDP96‑00788R001700210016‑5, p. 1</a>). También se utiliza física teórica para explicar fenómenos como la conciencia expandida más allá del espacio-tiempo y los estados fuera del cuerpo, aportando un marco racional y físico a experiencias tradicionalmente consideradas extranormales.</p>
+      <p>La <strong>metáfora del láser frente a la lámpara</strong> ilustra el incremento y la concentración de energía cerebral: mientras una mente dispersa disipa su potencial en múltiples direcciones (lámpara), la sincronización hemisférica concentra toda la actividad neuronal en una sola frecuencia coherente (láser), permitiendo niveles de enfoque y lucidez inaccesibles en el estado de vigilia ordinario.</p>
+
+      <h3>3. Control de Exposición Auditiva (Umbrales dBSPL)</h3>
+      <p>El uso prolongado de auriculares requiere un control estricto del volumen para evitar la fatiga acústica o el daño inducido por ruido.</p>
+      <table class="manual-table">
+        <tr><th>Presión Sonora (dBSPL)</th><th>Tiempo Máximo Seguro Diario</th><th>Equivalencia en Auricular Estándar</th></tr>
+        <tr><td><strong>85 dBSPL</strong></td><td>Hasta 8 horas</td><td>~70% de volumen — Límite seguro de uso diario</td></tr>
+        <tr><td><strong>90 dBSPL</strong></td><td>Hasta 2 horas</td><td>~80% de volumen</td></tr>
+        <tr><td><strong>95 dBSPL</strong></td><td>Hasta 45 minutos</td><td>~90% de volumen — No recomendado para sesiones largas</td></tr>
+        <tr><td><strong>100+ dBSPL</strong></td><td>Menos de 15 minutos</td><td>~100% de volumen — <strong style="color:var(--beta)">Riesgo de daño inmediato</strong></td></tr>
+      </table>
+      <div class="manual-warn info">
+        <strong>Recomendación</strong>
+        Configurá el volumen principal entre el <strong>50% y el 60%</strong>. El estímulo debe percibirse como un colchón envolvente, no como un tono agresivo.
+      </div>
+
+      <img src="imagenes/riesgo_acustico.jpg" alt="Tabla de riesgo acústico por dBSPL" class="manual-img" onerror="this.style.display='none'">
+
+      <h3>4. Requisitos de Aislamiento y Configuración</h3>
+      <p><strong>Uso obligatorio de auriculares:</strong> El sistema genera frecuencias diferenciadas por canal (izquierdo/derecho). Si se reproduce en parlantes o monitores de estudio, las ondas se mezclan físicamente en el aire (<em>crosstalk</em>), anulando el proceso de integración hemisférica en el tronco encefálico.</p>
+      <p><strong>Atenuación de estímulos externos:</strong> Se aconseja cerrar los ojos y permanecer en un entorno oscuro o de luz baja. La corteza visual consume un alto porcentaje de procesamiento cerebral; al apagar el estímulo visual, la atención se vuelca por completo a la modulación acústica.</p>
+      <p><strong>Descenso programado (Ramp Down):</strong> El software está diseñado para iniciar en frecuencias de vigilia analítica e ir descendiendo de forma matemática hacia los rangos objetivos, facilitando una transición biológica orgánica y sin resistencia.</p>
+
+      <canvas class="graph-canvas" id="graphRamp" width="600" height="240"></canvas>
+
+      <h3>5. Protocolos de Frecuencia y Aplicación Clínica</h3>
+
+      <h4>Rango Theta (4 Hz – 6 Hz): Inducción al Subconsciente</h4>
+      <p>Es el estado ideal para la introspección profunda, la visualización y la plasticidad mental. Reduce la interferencia del pensamiento lógico conversacional, permitiendo un acceso directo a la reconfiguración de patrones de conducta y autoconcepto.</p>
+
+      <h4>Beta Alta (20 Hz – 30 Hz): criterio de exclusión</h4>
+      <p>Beta Alta es el estado fisiológico del <strong>estrés, la ansiedad, la hipervigilancia y el pánico</strong>. Cuando el cerebro opera en Beta Alta de forma sostenida, se activa el sistema nervioso simpático liberando cortisol y adrenalina. No se debe inducir Beta Alta bajo ningún concepto en contextos de meditación o desarrollo personal.</p>
+      <div class="manual-warn caution">
+        <strong>Uso clínico inverso</strong>
+        Si el usuario ingresa en un estado de Beta Alta (estresado), la rampa neuroacústica actúa como un <em>«freno de mano»</em>, atrapando esa frecuencia alta y arrastrándola hacia abajo de forma controlada hasta llevarla a Alfa o Theta para disolver el cuadro de estrés.
+      </div>
+
+      <h4>Gamma (30 Hz – 100 Hz): el momento del <em>click</em></h4>
+      <p>Gamma es la frecuencia de la <strong>integración absoluta</strong>. Cuando tenés una epifanía o un momento <em>«Eureka»</em>, diferentes zonas del cerebro (memoria, lógica, percepción visual, emoción) que antes procesaban datos de forma aislada se sincronizan a la misma frecuencia exacta. Esa sincronización perfecta de redes neuronales dispersas genera la experiencia cognitiva de <em>«entenderlo todo»</em>, de unir los cables y ver la imagen completa de golpe. Gamma se induce cuando el usuario necesita un <strong>shock de enfoque de alta intensidad</strong> para programar, resolver un problema complejo o conectar ideas sueltas.</p>
+
+      <h3>6. Tabla de Clasificación de Riesgo por Rango de Frecuencia</h3>
+      <p>Cada rango de batido binaural tiene un perfil de riesgo fisiológico distinto. La siguiente tabla resume su clasificación, estado asociado y aplicación autorizada:</p>
+      <table class="manual-table">
+        <tr><th>Rango</th><th>Riesgo</th><th>Estado Fisiológico</th><th>Aplicación Autorizada</th></tr>
+        <tr><td><strong>&lt; 2 Hz</strong> (Delta profundo)</td><td style="color:var(--beta)">Alto</td><td>Sueño profundo / Anestesia</td><td>Solo en reposo total (inducción al sueño)</td></tr>
+        <tr><td><strong>3 – 7 Hz</strong> (Theta)</td><td style="color:var(--warn)">Moderado</td><td>Umbral subconsciente / Sueño ligero</td><td>Meditación guiada, revisión y visualización</td></tr>
+        <tr><td><strong>8 – 12 Hz</strong> (Alpha)</td><td style="color:var(--theta)">Nulo / Bajo</td><td>Relajación consciente / Calma</td><td>Reducción de estrés, transición y bienestar</td></tr>
+        <tr><td><strong>12 – 18 Hz</strong> (Beta Baja)</td><td style="color:var(--theta)">Nulo / Bajo</td><td>Enfoque óptimo / Atención</td><td>Aprendizaje, producción y foco sostenido</td></tr>
+        <tr><td><strong>20 – 30 Hz</strong> (Beta Alta)</td><td style="color:var(--beta)">Alto</td><td>Hipervigilancia / Estrés</td><td><strong>Exclusión:</strong> No inducir artificialmente</td></tr>
+        <tr><td><strong>30 – 45 Hz</strong> (Gamma)</td><td style="color:var(--warn)">Moderado</td><td>Sincronización / Epifanía</td><td>Sesiones cortas de alta productividad</td></tr>
+        <tr><td><strong>&gt; 50 Hz</strong> (Gamma Alta)</td><td style="color:var(--beta)">Alto</td><td>Fatiga cortical extrema</td><td><strong>Exclusión:</strong> Bloqueado por software</td></tr>
+      </table>
+      <div class="manual-warn danger">
+        <strong>Zona Roja por Depresión Central (&lt; 2 Hz)</strong>
+        Riesgo de somnolencia severa, pérdida de reflejos y disociación. <em>Prohibido su uso fuera del reposo total.</em> El sistema no permite generar batidos por debajo de 1 Hz por seguridad.
+      </div>
+      <div class="manual-warn danger">
+        <strong>Zona Roja por Sobreexcitación Cortical (&gt; 20 Hz y Gamma &gt; 50 Hz)</strong>
+        Beta Alta (&gt; 20 Hz) y Gamma Alta (&gt; 50 Hz) pueden gatillar crisis de pánico, migrañas, estrés fisiológico o episodios convulsivos en personas predispuestas. Estas frecuencias no deben utilizarse en contextos de meditación o desarrollo personal sin supervisión clínica.
+      </div>
+
+      <h3>7. Importancia del Entrenamiento Progresivo</h3>
+      <p>El proceso avanza mediante <strong>prácticas repetidas</strong> que ayudan a desbloquear ansiedades y tensiones que inhiben el logro de estados profundos (<a class="pdf-ref" data-page="27" href="#">CIA‑RDP96‑00788R001700210016‑5, p. 27</a>). El sistema asegura <em>feedback</em> motivador a corto plazo, lo que acelera el progreso respecto a técnicas tradicionales más lentas como el yoga o la meditación estricta.</p>
+      <p>La práctica es gradual: cada sesión reduce bloqueos mentales y emocionales. El progreso sostenido resulta de la integración de <strong>relajación profunda + concentración focalizada + autohipnosis</strong>. Se recomienda comenzar con sesiones de 5 a 10 minutos e incrementar gradualmente hasta 30 minutos como máximo.</p>
+
+      <h3>8. Visualización y Herramientas Simbólicas</h3>
+      <p>El uso de <strong>colores en la visualización</strong> activa el cuerpo energético y puede alterar patrones de resonancia energética en el campo electromagnético corporal (<a class="pdf-ref" data-page="23" href="#">CIA‑RDP96‑00788R001700210016‑5, p. 23</a>). El cuerpo es tratado como un campo energético sensible a frecuencias específicas, que pueden ser moduladas por la mente para inducir sanación, vitalización y equilibrio.</p>
+      <p>El simbolismo y los patrones visuales son interpretados por el <strong>hemisferio derecho</strong>, lo cual es coherente con la metodología del proceso que concentra la atención en una conciencia holística y no lineal. Herramientas como la <em>«barra de energía»</em> (energía visualizada en forma de cilindro) y técnicas como el <em>«mapa corporal vivo»</em> permiten canalizar energía hacia partes específicas del cuerpo para efectos concretos.</p>
+      <div class="manual-warn info">
+        <strong>Nota sobre cromoterapia</strong>
+        El documento del CIA Gateway Process describe el efecto fisiológico de los colores: la luz <strong>azul</strong> reduce la inflamación (efecto refrigerante), la luz <strong>roja</strong> tiene el efecto opuesto (aumenta la inflamación para activar la curación), y la luz <strong>amarilla</strong> también inflama pero en menor medida que el rojo. En Hemi-Sync, el proceso es interno, mediado por la mente: la visualización de colores activa patrones de resonancia sin necesidad de estímulo lumínico externo (<a class="pdf-ref" data-page="23" href="#">CIA‑RDP96‑00788R001700210016‑5, p. 23</a>).
+      </div>
+
+      <img src="imagenes/esquema.jpg" alt="Esquema de visualización y colores" class="manual-img" onerror="this.style.display='none'">
+
+      <h3>9. Contraindicaciones Médicas</h3>
+      <div class="manual-warn danger">
+        <strong>Epilepsia o antecedentes de convulsiones</strong>
+        Los estímulos rítmicos continuos (tanto auditivos como visuales intermitentes) pueden alterar la estabilidad eléctrica cortical y gatillar crisis.
+      </div>
+      <div class="manual-warn danger">
+        <strong>Marcapasos o trastornos cardíacos graves</strong>
+        Si bien el estímulo es acústico, la respuesta autonómica (baja de pulsaciones drástica) debe ser supervisada.
+      </div>
+      <div class="manual-warn danger">
+        <strong>Conducción o manejo de maquinaria pesada</strong>
+        La inducción a estados Theta genera somnolencia y pérdida de reflejos en el mundo físico.
+      </div>
+
+      <h3>10. Sinopsis de los Estados Cerebrales</h3>
+      <table class="manual-table">
+        <tr><th>Onda</th><th>Rango</th><th>Función</th></tr>
+        <tr><td><strong>Δ Delta</strong></td><td>0.5 – 4 Hz</td><td>Sueño profundo reparador, regeneración física</td></tr>
+        <tr><td><strong>Θ Theta</strong></td><td>4 – 8 Hz</td><td>Meditación profunda, introspección, plasticidad mental</td></tr>
+        <tr><td><strong>Α Alpha</strong></td><td>8 – 12 Hz</td><td>Relajación consciente, superaprendizaje, puente mente-cuerpo</td></tr>
+        <tr><td><strong>Β Beta</strong></td><td>12 – 30 Hz</td><td>Alerta activa, enfoque cognitivo, pensamiento analítico</td></tr>
+        <tr><td><strong>Γ Gamma</strong></td><td>30 – 100 Hz</td><td>Integración neuronal, epifanías, lucidez extrema</td></tr>
+      </table>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<audio id="bgAudio" playsinline style="display:none"></audio>
+<button id="fabPlay" aria-label="Reproducir / Detener">▶</button>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════
+   DATOS
+═══════════════════════════════════════════════════════════════ */
+const NOTE_NAMES = ['Do','Re','Mi','Fa','Sol','La','Si','Do5'];
+const MIDI_NOTES = [60,62,64,65,67,69,71,72];
+const PYTH = [1, 9/8, 81/64, 4/3, 3/2, 27/16, 243/128, 2];
+const TESLA = { tesla_333: 333, tesla_666: 666, tesla_999: 999, tesla_369: 369, tesla_639: 639, tesla_936: 936 };
+const TESLA_BTNS = [
+  { key: 'senoidal',  label: 'Senoidal',  desc: 'Barrido continuo' },
+  { key: 'tesla_333', label: '⚡ 333 Hz', desc: '3+3+3=9' },
+  { key: 'tesla_666', label: '⚡ 666 Hz', desc: '6+6+6=9' },
+  { key: 'tesla_999', label: '⚡ 999 Hz', desc: '9+9+9=9' },
+  { key: 'tesla_369', label: '⚡ 369 Hz', desc: '3+6+9=9' },
+  { key: 'tesla_639', label: '⚡ 639 Hz', desc: '6+3+9=9' },
+  { key: 'tesla_936', label: '⚡ 936 Hz', desc: '9+3+6=9' },
+];
+const SCI = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+const BRAINWAVE = {
+  delta: { symbol:'Δ', label:'Delta', range:'0.5 Hz – 4 Hz',  state:'Sueño profundo y reparador (sin sueños).', desc:'Es la frecuencia más baja. Asociada con procesos de curación, regeneración física y descanso absoluto del sistema nervioso.' },
+  theta: { symbol:'Θ', label:'Theta', range:'4 Hz – 8 Hz',    state:'Meditación profunda, sueño REM y estados de trance o hipnosis.', desc:'Umbral entre el consciente y el subconsciente. Alta creatividad, introspección y visualización.' },
+  alpha: { symbol:'Α', label:'Alpha', range:'8 Hz – 12 Hz',   state:'Relajación consciente y calma mental.', desc:'Puente entre Theta y Beta. Se activa en vigilia relajada, ojos cerrados. Ideal para superaprendizaje.' },
+  beta:  { symbol:'Β', label:'Beta',  range:'12 Hz – 30 Hz',  state:'Alerta activa, enfoque cognitivo y pensamiento analítico.', desc:'Estado de vigilia normal. Beta baja: alerta tranquila. Beta alta: estrés, ansiedad o hipervigilancia.' },
+  gamma: { symbol:'Γ', label:'Gamma', range:'30 Hz – 100 Hz', state:'Alta concentración, procesamiento complejo y momentos «Eureka».', desc:'Frecuencia más alta. Vinculada con integración de áreas del cerebro, aprendizaje y epifanías.' },
+};
+const MODE_WARNINGS = {
+  binaural: null,
+  mono: 'Modo Mono: el batido lo genera el transductor. El efecto binaural clásico no ocurre.',
+  'left-only': 'Solo canal izquierdo activo. No se genera batido binaural.',
+  'right-only': 'Solo canal derecho activo. No se genera batido binaural.',
+};
+
+function noteFreq(i, tuning, ref, micro, mi) {
+  const base = tuning === 'pythagorean'
+    ? Math.pow(2, -9 / 12) * ref * PYTH[i]
+    : ref * Math.pow(2, (MIDI_NOTES[i] - 69) / 12);
+  return micro ? base * Math.pow(2, mi / 36) : base;
+}
+function brainState(hz) {
+  if (hz <= 4)  return { label: 'Delta', cls: 'delta' };
+  if (hz <= 8)  return { label: 'Theta', cls: 'theta' };
+  if (hz <= 12) return { label: 'Alpha', cls: 'alpha' };
+  return { label: 'Beta', cls: 'beta' };
+}
+function nearestNote(hz, tuning, ref) {
+  let best = null;
+  for (let i = 0; i < NOTE_NAMES.length; i++) {
+    const d = Math.abs(noteFreq(i, tuning, ref, false, 0) - hz);
+    if (!best || d < best.d) best = { d, i };
+  }
+  const m = MIDI_NOTES[best.i];
+  return { es: NOTE_NAMES[best.i], sci: SCI[m % 12] + (Math.floor(m / 12) - 1) };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOTOR DE AUDIO  (port 1:1 del motor de la versión Next)
+═══════════════════════════════════════════════════════════════ */
+class HemiEngine {
+  constructor() {
+    this.ctx = null;
+    this.rampTimer = null; this._rampTick = null; this.onRampProgress = null; this.mediaEl = null;
+    this.state = {
+      playing: false, beatFreq: 4, carrierFreq: 200, tipo: 'senoidal', volumen: 0.6,
+      rampStart: 14, rampEnd: 5, rampDuration: 300,
+      pinkVol: 0.2, lfoPeriod: 12, lfoOn: true, amDepth: 0.12, amOn: true,
+      layer2On: true, layer2Gain: 0.5, layer3On: true, layer3Gain: 0.5, layer3Carrier: 250, layer3Beat: 4,
+      mode: 'binaural',
+    };
+  }
+  getContext() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+  smooth(param, v, t) {
+    const now = t != null ? t : this.getContext().currentTime;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(v, now + 0.015);
+  }
+  get actualBeat() { return this.state.beatFreq; }
+  get actualCarrier() {
+    const s = this.state;
+    if (s.tipo.startsWith('tesla_')) return TESLA[s.tipo] || s.carrierFreq;
+    return Math.max(100, s.carrierFreq);
+  }
+  get lf() { return this.actualCarrier - this.actualBeat / 2; }
+  get hf() { return this.actualCarrier + this.actualBeat / 2; }
+
+  createPinkNoise(ctx) {
+    /* Buffer en loop: corre en el hilo de audio, no se corta con la pantalla bloqueada */
+    const src = ctx.createBufferSource();
+    src.buffer = this.generatePinkBuffer(ctx, 20);
+    src.loop = true;
+    src.start();
+    return src;
+  }
+  generatePinkBuffer(ctx, sec) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * sec);
+    const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886*b0 + w*0.0555179;  b1 = 0.99332*b1 + w*0.0750759;
+      b2 = 0.969*b2   + w*0.153852;   b3 = 0.8665*b3  + w*0.3104856;
+      b4 = 0.55*b4    + w*0.5329522;  b5 = -0.7616*b5 - w*0.016898;
+      d[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.11;
+      b6 = w * 0.115926;
+    }
+    return buf;
+  }
+  routeLayer(ol, or, gl, gr) {
+    if (!ol || !or) return;
+    try { ol.disconnect(); } catch (e) {}
+    try { or.disconnect(); } catch (e) {}
+    switch (this.state.mode) {
+      case 'binaural':   ol.connect(gl); or.connect(gr); break;
+      case 'mono':       ol.connect(gl); ol.connect(gr); or.connect(gl); or.connect(gr); break;
+      case 'left-only':  ol.connect(gl); break;
+      case 'right-only': or.connect(gr); break;
+    }
+  }
+  routeOscillators() {
+    this.routeLayer(this.leftOsc,  this.rightOsc,  this.leftGain, this.rightGain);
+    this.routeLayer(this.leftOsc2, this.rightOsc2, this.gainL2,   this.gainR2);
+    this.routeLayer(this.leftOsc3, this.rightOsc3, this.gainL3,   this.gainR3);
+  }
+  setupAMOnChannels() {
+    if (!this.leftGain || !this.rightGain) return;
+    const t = this.ctx.currentTime;
+    this.leftGain.gain.setValueAtTime(0, t);
+    this.rightGain.gain.setValueAtTime(0, t);
+    try { this.amDCOffset.connect(this.leftGain.gain); } catch (e) {}
+    try { this.amDCOffset.connect(this.rightGain.gain); } catch (e) {}
+    try { this.amGainNode.connect(this.leftGain.gain); } catch (e) {}
+    try { this.amGainNode.connect(this.rightGain.gain); } catch (e) {}
+  }
+  teardownAMOnChannels() {
+    if (!this.leftGain || !this.rightGain) return;
+    try { this.amDCOffset.disconnect(this.leftGain.gain); } catch (e) {}
+    try { this.amDCOffset.disconnect(this.rightGain.gain); } catch (e) {}
+    try { this.amGainNode.disconnect(this.leftGain.gain); } catch (e) {}
+    try { this.amGainNode.disconnect(this.rightGain.gain); } catch (e) {}
+    const t = this.ctx.currentTime;
+    this.leftGain.gain.setValueAtTime(1, t);
+    this.rightGain.gain.setValueAtTime(1, t);
+  }
+
+  /* Salida: MediaStream -> <audio>. El sistema lo trata como reproducción de medios
+     (sigue con pantalla bloqueada, controles en lockscreen, ignora el modo silencio). */
+  outputNode(c) {
+    this.mediaEl = document.getElementById('bgAudio');
+    try {
+      if (this.mediaEl && c.createMediaStreamDestination && 'srcObject' in this.mediaEl) {
+        const dest = c.createMediaStreamDestination();
+        this.mediaEl.srcObject = dest.stream;
+        const pr = this.mediaEl.play();
+        if (pr && pr.catch) pr.catch(() => {
+          try { this.masterGain.disconnect(); this.masterGain.connect(c.destination); } catch (e) {}
+        });
+        return dest;
+      }
+    } catch (e) {}
+    return c.destination;
+  }
+
+  start() {
+    const s = this.state;
+    if (s.playing) return;
+    const c = this.getContext(), t = c.currentTime;
+
+    this.masterGain = c.createGain();
+    this.masterGain.gain.setValueAtTime(s.volumen, t);
+    this.masterGain.connect(this.outputNode(c));
+
+    this.pinkGain = c.createGain();
+    this.pinkGain.gain.setValueAtTime(0.4 * s.pinkVol, t);
+    this.pinkGain.connect(this.masterGain);
+    this.pinkNode = this.createPinkNoise(c);
+    this.pinkNode.connect(this.pinkGain);
+
+    this.leftPan = c.createStereoPanner();  this.leftPan.pan.setValueAtTime(-1, t);
+    this.rightPan = c.createStereoPanner(); this.rightPan.pan.setValueAtTime(1, t);
+    this.leftPan.connect(this.masterGain);
+    this.rightPan.connect(this.masterGain);
+    this.leftGain = c.createGain();  this.leftGain.connect(this.leftPan);
+    this.rightGain = c.createGain(); this.rightGain.connect(this.rightPan);
+
+    /* Tremolo isocrónico: ganancia de canal = 1 + depth·sin(2π·beat·t) */
+    this.amDCOffset = c.createConstantSource();
+    this.amDCOffset.offset.setValueAtTime(1, t);
+    this.amLFO = c.createOscillator(); this.amLFO.type = 'sine';
+    this.amLFO.frequency.setValueAtTime(this.actualBeat, t);
+    this.amGainNode = c.createGain();
+    this.amGainNode.gain.setValueAtTime(s.amOn ? s.amDepth : 0, t);
+    this.amLFO.connect(this.amGainNode);
+    this.amDCOffset.start(); this.amLFO.start();
+
+    /* Ganancias capas 2 y 3 */
+    this.gainL2 = c.createGain(); this.gainL2.gain.setValueAtTime(s.layer2On ? s.layer2Gain : 0, t);
+    this.gainR2 = c.createGain(); this.gainR2.gain.setValueAtTime(s.layer2On ? s.layer2Gain : 0, t);
+    this.gainL2.connect(this.leftGain); this.gainR2.connect(this.rightGain);
+    this.gainL3 = c.createGain(); this.gainL3.gain.setValueAtTime(s.layer3On ? s.layer3Gain : 0, t);
+    this.gainR3 = c.createGain(); this.gainR3.gain.setValueAtTime(s.layer3On ? s.layer3Gain : 0, t);
+    this.gainL3.connect(this.leftGain); this.gainR3.connect(this.rightGain);
+
+    /* LFO de barrido (±2 Hz capa 1, ±4 Hz capa 2) */
+    this.lfoNode = c.createOscillator(); this.lfoNode.type = 'sine';
+    this.lfoNode.frequency.setValueAtTime(1 / s.lfoPeriod, t);
+    this.lfoGainLow  = c.createGain(); this.lfoGainLow.gain.setValueAtTime(s.lfoOn ? 2 : 0, t);
+    this.lfoGainHigh = c.createGain(); this.lfoGainHigh.gain.setValueAtTime(s.lfoOn ? 2 : 0, t);
+    this.lfoGainLow2  = c.createGain(); this.lfoGainLow2.gain.setValueAtTime(s.lfoOn ? 4 : 0, t);
+    this.lfoGainHigh2 = c.createGain(); this.lfoGainHigh2.gain.setValueAtTime(s.lfoOn ? 4 : 0, t);
+    this.lfoNode.connect(this.lfoGainLow);  this.lfoNode.connect(this.lfoGainHigh);
+    this.lfoNode.connect(this.lfoGainLow2); this.lfoNode.connect(this.lfoGainHigh2);
+    this.lfoNode.start();
+
+    /* Capa 1 */
+    this.leftOsc = c.createOscillator();  this.leftOsc.type = 'sine';  this.leftOsc.frequency.setValueAtTime(this.lf, t);
+    this.rightOsc = c.createOscillator(); this.rightOsc.type = 'sine'; this.rightOsc.frequency.setValueAtTime(this.hf, t);
+    this.lfoGainLow.connect(this.leftOsc.frequency);
+    this.lfoGainHigh.connect(this.rightOsc.frequency);
+    /* Capa 2 (2f) */
+    this.leftOsc2 = c.createOscillator();  this.leftOsc2.type = 'sine';  this.leftOsc2.frequency.setValueAtTime(2 * this.lf, t);
+    this.rightOsc2 = c.createOscillator(); this.rightOsc2.type = 'sine'; this.rightOsc2.frequency.setValueAtTime(2 * this.hf, t);
+    this.lfoGainLow2.connect(this.leftOsc2.frequency);
+    this.lfoGainHigh2.connect(this.rightOsc2.frequency);
+    /* Capa 3 (portadora independiente) */
+    const l3 = s.layer3Carrier - s.layer3Beat / 2, h3 = s.layer3Carrier + s.layer3Beat / 2;
+    this.leftOsc3 = c.createOscillator();  this.leftOsc3.type = 'sine';  this.leftOsc3.frequency.setValueAtTime(l3, t);
+    this.rightOsc3 = c.createOscillator(); this.rightOsc3.type = 'sine'; this.rightOsc3.frequency.setValueAtTime(h3, t);
+
+    this.setupAMOnChannels();
+    this.routeOscillators();
+    [this.leftOsc, this.rightOsc, this.leftOsc2, this.rightOsc2, this.leftOsc3, this.rightOsc3].forEach(o => o.start(t));
+    s.playing = true;
+  }
+
+  stop() {
+    this.cancelRamp();
+    const a = this.ctx ? this.ctx.currentTime : 0;
+    ['leftOsc','rightOsc','leftOsc2','rightOsc2','leftOsc3','rightOsc3'].forEach(k => {
+      const o = this[k]; if (!o) return;
+      try { o.stop(a + 0.05); } catch (e) {}
+      try { o.disconnect(); } catch (e) {}
+    });
+    ['lfoNode','amLFO','amDCOffset'].forEach(k => {
+      const o = this[k]; if (!o) return;
+      try { o.stop(); } catch (e) {}
+      try { o.disconnect(); } catch (e) {}
+    });
+    try { if (this.pinkNode && this.pinkNode.stop) this.pinkNode.stop(); } catch (e) {}
+    if (this.mediaEl) { try { this.mediaEl.pause(); } catch (e) {} this.mediaEl.srcObject = null; }
+    const nodes = ['masterGain','leftGain','rightGain','leftPan','rightPan','pinkGain','amGainNode','gainL2','gainR2','gainL3','gainR3','lfoGainLow','lfoGainHigh','lfoGainLow2','lfoGainHigh2','pinkNode'];
+    nodes.forEach(k => { const n = this[k]; if (n) { try { n.disconnect(); } catch (e) {} } });
+    ['leftOsc','rightOsc','leftOsc2','rightOsc2','leftOsc3','rightOsc3','lfoNode','amLFO','amDCOffset', ...nodes].forEach(k => { this[k] = null; });
+    this.state.playing = false;
+  }
+
+  updateOscFreqs() {
+    if (!this.leftOsc || !this.rightOsc) return;
+    const a = this.ctx ? this.ctx.currentTime : 0, lf = this.lf, hf = this.hf, s = this.state;
+    this.smooth(this.leftOsc.frequency, lf, a);
+    this.smooth(this.rightOsc.frequency, hf, a);
+    if (this.leftOsc2 && this.rightOsc2) {
+      this.smooth(this.leftOsc2.frequency, 2 * lf, a);
+      this.smooth(this.rightOsc2.frequency, 2 * hf, a);
+    }
+    if (this.leftOsc3 && this.rightOsc3) {
+      this.smooth(this.leftOsc3.frequency, s.layer3Carrier - s.layer3Beat / 2, a);
+      this.smooth(this.rightOsc3.frequency, s.layer3Carrier + s.layer3Beat / 2, a);
+    }
+    if (this.amLFO) this.smooth(this.amLFO.frequency, this.actualBeat, a);
+  }
+
+  setBeat(v)    { this.state.beatFreq = Math.max(0.5, Math.min(50, v)); if (this.state.playing) this.updateOscFreqs(); }
+  setCarrier(v) { this.state.carrierFreq = Math.max(100, v); if (this.state.playing) this.updateOscFreqs(); }
+  setTipo(v)    { this.state.tipo = v; if (this.state.playing) this.updateOscFreqs(); }
+  setPinkVol(v) { this.state.pinkVol = Math.max(0, Math.min(1, v)); if (this.pinkGain) this.smooth(this.pinkGain.gain, 0.4 * this.state.pinkVol); }
+  setLfoOn(on) {
+    this.state.lfoOn = on;
+    const a = on ? 2 : 0, b = on ? 4 : 0, t = this.ctx ? this.ctx.currentTime : 0;
+    if (this.lfoGainLow)   this.smooth(this.lfoGainLow.gain, a, t);
+    if (this.lfoGainHigh)  this.smooth(this.lfoGainHigh.gain, a, t);
+    if (this.lfoGainLow2)  this.smooth(this.lfoGainLow2.gain, b, t);
+    if (this.lfoGainHigh2) this.smooth(this.lfoGainHigh2.gain, b, t);
+  }
+  setLfoPeriod(v) { this.state.lfoPeriod = Math.max(4, Math.min(60, v)); if (this.lfoNode) this.smooth(this.lfoNode.frequency, 1 / this.state.lfoPeriod); }
+  setAmDepth(v)   { this.state.amDepth = Math.max(0, Math.min(1, v)); if (this.amGainNode) this.smooth(this.amGainNode.gain, this.state.amOn ? this.state.amDepth : 0); }
+  setAmOn(on)     { this.state.amOn = on; if (this.amGainNode) this.smooth(this.amGainNode.gain, on ? this.state.amDepth : 0); }
+  setMode(m) {
+    this.state.mode = m;
+    if (this.state.playing) { this.teardownAMOnChannels(); this.routeOscillators(); this.setupAMOnChannels(); }
+  }
+  updateLayerGains() {
+    const s = this.state;
+    if (this.gainL2) this.gainL2.gain.value = s.layer2On ? s.layer2Gain : 0;
+    if (this.gainR2) this.gainR2.gain.value = s.layer2On ? s.layer2Gain : 0;
+    if (this.gainL3) this.gainL3.gain.value = s.layer3On ? s.layer3Gain : 0;
+    if (this.gainR3) this.gainR3.gain.value = s.layer3On ? s.layer3Gain : 0;
+  }
+  setLayer2On(v)   { this.state.layer2On = v; this.updateLayerGains(); }
+  setLayer2Gain(v) { this.state.layer2Gain = Math.max(0, Math.min(1, v)); this.updateLayerGains(); }
+  setLayer3On(v)   { this.state.layer3On = v; this.updateLayerGains(); }
+  setLayer3Gain(v) { this.state.layer3Gain = Math.max(0, Math.min(1, v)); this.updateLayerGains(); }
+  setLayer3Carrier(v) { this.state.layer3Carrier = Math.max(80, Math.min(1000, v)); if (this.state.playing) this.updateOscFreqs(); }
+  setLayer3Beat(v)    { this.state.layer3Beat = Math.max(0.5, Math.min(50, v)); if (this.state.playing) this.updateOscFreqs(); }
+  setRampConfig(a, b, secs) { this.state.rampStart = a; this.state.rampEnd = b; this.state.rampDuration = secs; }
+
+  startRamp(cb) {
+    if (!this.state.playing) return;
+    this.cancelRamp();
+    const s = this.state, c = this.ctx, now = c.currentTime, dur = s.rampDuration;
+    const f0 = s.rampStart, f1 = s.rampEnd, car = this.actualCarrier;
+    this.onRampProgress = cb || null;
+    s.beatFreq = f0;
+    /* Todo el barrido queda agendado en el reloj de audio: no depende de la pantalla ni de timers */
+    const sched = (param, v0, v1) => {
+      if (!param) return;
+      param.cancelScheduledValues(now); param.setValueAtTime(v0, now); param.linearRampToValueAtTime(v1, now + dur);
+    };
+    sched(this.leftOsc && this.leftOsc.frequency,   car - f0 / 2,       car - f1 / 2);
+    sched(this.rightOsc && this.rightOsc.frequency, car + f0 / 2,       car + f1 / 2);
+    sched(this.leftOsc2 && this.leftOsc2.frequency,  2 * (car - f0 / 2), 2 * (car - f1 / 2));
+    sched(this.rightOsc2 && this.rightOsc2.frequency, 2 * (car + f0 / 2), 2 * (car + f1 / 2));
+    sched(this.amLFO && this.amLFO.frequency, f0, f1);
+    /* El timer solo actualiza la interfaz; al volver del bloqueo se resincroniza con currentTime */
+    const tick = () => {
+      if (!s.playing || !this.ctx) { this.cancelRamp(); return; }
+      const p = Math.min((this.ctx.currentTime - now) / dur, 1), f = f0 + (f1 - f0) * p;
+      s.beatFreq = f;
+      if (this.onRampProgress) this.onRampProgress(f, p);
+      if (p >= 1) this.cancelRamp();
+    };
+    this.rampTimer = setInterval(tick, 250);
+    this._rampTick = tick;
+  }
+  cancelRamp(freeze) {
+    const had = this.rampTimer != null;
+    if (had) { clearInterval(this.rampTimer); this.rampTimer = null; }
+    this._rampTick = null;
+    if (had && freeze && this.state.playing) this.updateOscFreqs();   /* congela en el valor actual */
+  }
+
+  audioBufferToWav(buf) {
+    const ch = buf.numberOfChannels, sr = buf.sampleRate, ba = 2 * ch, size = buf.length * ba;
+    const ab = new ArrayBuffer(44 + size), v = new DataView(ab);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + size, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * ba, true); v.setUint16(32, ba, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, size, true);
+    let o = 44;
+    const data = []; for (let c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+    for (let i = 0; i < buf.length; i++) for (let c = 0; c < ch; c++) {
+      const x = Math.max(-1, Math.min(1, data[c][i]));
+      v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2;
+    }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+
+  async renderOfflineAudio(sec) {
+    const s = this.state;
+    const oc = new OfflineAudioContext(2, Math.floor(44100 * sec), 44100);
+    const master = oc.createGain(); master.gain.value = s.volumen; master.connect(oc.destination);
+    const pg = oc.createGain(); pg.gain.value = 0.4 * s.pinkVol; pg.connect(master);
+    const pb = oc.createBufferSource(); pb.buffer = this.generatePinkBuffer(oc, sec); pb.connect(pg); pb.start();
+    const pl = oc.createStereoPanner(); pl.pan.value = -1; pl.connect(master);
+    const pr = oc.createStereoPanner(); pr.pan.value = 1;  pr.connect(master);
+    const gl = oc.createGain(); gl.connect(pl);
+    const gr = oc.createGain(); gr.connect(pr);
+    const dc = oc.createConstantSource(); dc.offset.value = 1;
+    const am = oc.createOscillator(); am.type = 'sine'; am.frequency.value = this.actualBeat;
+    const amg = oc.createGain(); amg.gain.value = s.amOn ? s.amDepth : 0;
+    am.connect(amg);
+    const l2l = oc.createGain(); l2l.gain.value = s.layer2On ? s.layer2Gain : 0; l2l.connect(gl);
+    const l2r = oc.createGain(); l2r.gain.value = s.layer2On ? s.layer2Gain : 0; l2r.connect(gr);
+    const l3l = oc.createGain(); l3l.gain.value = s.layer3On ? s.layer3Gain : 0; l3l.connect(gl);
+    const l3r = oc.createGain(); l3r.gain.value = s.layer3On ? s.layer3Gain : 0; l3r.connect(gr);
+    const lf = this.lf, hf = this.hf;
+    const mk = f => { const o = oc.createOscillator(); o.type = 'sine'; o.frequency.value = f; return o; };
+    const o1l = mk(lf), o1r = mk(hf), o2l = mk(2 * lf), o2r = mk(2 * hf);
+    const o3l = mk(s.layer3Carrier - s.layer3Beat / 2), o3r = mk(s.layer3Carrier + s.layer3Beat / 2);
+    const route = (a, b, L, R) => {
+      switch (s.mode) {
+        case 'binaural':   a.connect(L); b.connect(R); break;
+        case 'mono':       a.connect(L); a.connect(R); b.connect(L); b.connect(R); break;
+        case 'left-only':  a.connect(L); break;
+        case 'right-only': b.connect(R); break;
+      }
+    };
+    route(o1l, o1r, gl, gr); route(o2l, o2r, l2l, l2r); route(o3l, o3r, l3l, l3r);
+    gl.gain.value = 0; gr.gain.value = 0;
+    dc.connect(gl.gain); dc.connect(gr.gain); amg.connect(gl.gain); amg.connect(gr.gain);
+    dc.start(); am.start();
+    [o1l, o1r, o2l, o2r, o3l, o3r].forEach(o => o.start());
+    const rendered = await oc.startRendering();
+    return this.audioBufferToWav(rendered);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UI
+═══════════════════════════════════════════════════════════════ */
+const engine = new HemiEngine();
+const $ = id => document.getElementById(id);
+const ui = { noteIndex: null, microIndex: 0, micro: true, tuning: 'equal', ref: 440, zone: null, rampOn: false };
+
+const fmt1 = v => (v % 1 === 0 ? String(v) : v.toFixed(1));
+const pct = v => Math.round(v * 100) + '%';
+
+/* ── Notas ───────────────────────────────────────────────── */
+function setCarrierFromUI(hz) {
+  engine.setCarrier(hz);
+  $('manualHz').value = hz.toFixed(1);
+  refresh();
+}
+function buildNotes() {
+  const grid = $('notesGrid'); grid.innerHTML = '';
+  NOTE_NAMES.forEach((name, i) => {
+    const variants = ui.micro ? [0, 1, 2] : [0];
+    variants.forEach(mi => {
+      const hz = noteFreq(i, ui.tuning, ui.ref, ui.micro, mi);
+      const active = ui.noteIndex === i && ui.microIndex === mi;
+      const b = document.createElement('button');
+      b.className = 'nb' + (mi === 0 ? ' root' : '') + (active ? ' active' : '');
+      let html = `<span class="n">${name}${mi > 0 ? '⁺' : ''}</span>`;
+      if (ui.micro) html += `<span class="c">${mi === 0 ? 'base' : mi === 1 ? '+33¢' : '+67¢'}</span>`;
+      if (mi === 0) html += `<span class="f">${hz.toFixed(1)} Hz</span>`;
+      b.innerHTML = html;
+      b.addEventListener('click', () => {
+        ui.noteIndex = i; ui.microIndex = mi;
+        $('manualFound').textContent = '';
+        buildNotes();
+        setCarrierFromUI(hz);
+        // volver a senoidal si estaba en Tesla: elegir una nota implica escala
+        if (engine.state.tipo !== 'senoidal') { engine.setTipo('senoidal'); buildTesla(); refresh(); }
+      });
+      grid.appendChild(b);
+    });
+  });
+}
+function reapplyNote() {
+  if (ui.noteIndex === null) { buildNotes(); return; }
+  ui.microIndex = 0;
+  buildNotes();
+  setCarrierFromUI(noteFreq(ui.noteIndex, ui.tuning, ui.ref, ui.micro, 0));
+}
+document.querySelectorAll('[data-tuning]').forEach(b => b.addEventListener('click', () => {
+  ui.tuning = b.dataset.tuning;
+  document.querySelectorAll('[data-tuning]').forEach(x => x.classList.toggle('active', x === b));
+  reapplyNote();
+}));
+document.querySelectorAll('[data-pitch]').forEach(b => b.addEventListener('click', () => {
+  ui.ref = parseInt(b.dataset.pitch, 10);
+  document.querySelectorAll('[data-pitch]').forEach(x => x.classList.toggle('active', x === b));
+  reapplyNote();
+}));
+$('microToggle').addEventListener('change', e => {
+  ui.micro = e.target.checked;
+  if (!ui.micro) ui.microIndex = 0;
+  $('microLabel').textContent = ui.micro ? '36-EDO' : 'OFF';
+  reapplyNote();
+});
+$('manualHz').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (!isNaN(v) && v > 0) {
+    engine.setCarrier(v);
+    const n = nearestNote(v, ui.tuning, ui.ref);
+    $('manualFound').textContent = '→ ' + n.es + ' (' + n.sci + ')';
+    refresh();
+  }
+});
+
+/* ── Tesla ───────────────────────────────────────────────── */
+function buildTesla() {
+  const g = $('teslaGrid'); g.innerHTML = '';
+  TESLA_BTNS.forEach(t => {
+    const active = engine.state.tipo === t.key, isT = t.key !== 'senoidal';
+    const b = document.createElement('button');
+    b.className = 'tesla-btn' + (active ? ' active' : '') + (isT ? ' is-tesla' : '');
+    let html = `<div class="t1">${t.label}</div><div class="t2">${t.desc}</div>`;
+    if (active && isT) {
+      const n = TESLA[t.key];
+      html += `<div class="t3">Batido real ${(n / Math.round(n / Math.max(engine.state.beatFreq, 0.5))).toFixed(2)} Hz</div>`;
+    }
+    b.innerHTML = html;
+    b.addEventListener('click', () => {
+      engine.setTipo(t.key);
+      if (isT) engine.setCarrier(TESLA[t.key]);
+      else {
+        // volver a senoidal: recuperar la nota / frecuencia manual elegida
+        const mv = parseFloat($('manualHz').value);
+        const hz = ui.noteIndex !== null ? noteFreq(ui.noteIndex, ui.tuning, ui.ref, ui.micro, ui.microIndex) : (isNaN(mv) ? 200 : mv);
+        engine.setCarrier(hz);
+      }
+      buildTesla(); refresh();
+    });
+    g.appendChild(b);
+  });
+}
+
+/* ── Batido ──────────────────────────────────────────────── */
+$('beatSlider').addEventListener('input', e => {
+  if (ui.rampOn) { engine.cancelRamp(); setRampUI(false); $('rampStatus').textContent = 'Inactivo'; $('rampProgressBar').style.width = '0%'; }
+  engine.setBeat(parseFloat(e.target.value)); refresh();
+});
+document.querySelectorAll('.zone-info-btn').forEach(b => b.addEventListener('click', () => {
+  ui.zone = ui.zone === b.dataset.zone ? null : b.dataset.zone; renderZone();
+}));
+$('bwClose').addEventListener('click', () => { ui.zone = null; renderZone(); });
+function renderZone() {
+  document.querySelectorAll('.zone-info-btn').forEach(b => b.classList.toggle('active', b.dataset.zone === ui.zone));
+  const p = $('brainwavePanel');
+  if (!ui.zone) { p.classList.remove('visible'); return; }
+  const z = BRAINWAVE[ui.zone];
+  $('bwSymbol').textContent = z.symbol; $('bwLabel').textContent = z.label; $('bwRange').textContent = z.range;
+  $('bwState').textContent = z.state; $('bwDesc').textContent = z.desc;
+  p.classList.add('visible');
+}
+
+/* ── Modo L/R ────────────────────────────────────────────── */
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+  engine.setMode(b.dataset.mode);
+  document.querySelectorAll('.mode-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
+  refresh();
+}));
+
+/* ── Capas de modulación ─────────────────────────────────── */
+$('pinkSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setPinkVol(v); $('pinkDisplay').textContent = pct(v); });
+$('lfoToggle').addEventListener('change', e => { engine.setLfoOn(e.target.checked); $('lfoToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
+$('lfoPeriodSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLfoPeriod(v); $('lfoPeriodDisplay').textContent = v + ' s'; refresh(); });
+$('amToggle').addEventListener('change', e => { engine.setAmOn(e.target.checked); $('amToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
+$('amDepthSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setAmDepth(v); $('amDepthDisplay').textContent = pct(v); refresh(); });
+
+/* ── Recorrido de descenso ───────────────────────────────── */
+function rampCfg() {
+  engine.setRampConfig(parseFloat($('rampStartSlider').value), parseFloat($('rampEndSlider').value), parseFloat($('rampDurSlider').value) * 60);
+  $('rampStartDisplay').textContent = fmt1(engine.state.rampStart) + ' Hz';
+  $('rampEndDisplay').textContent = fmt1(engine.state.rampEnd) + ' Hz';
+  $('rampDurDisplay').textContent = Math.round(engine.state.rampDuration / 60) + ' min';
+  drawRampGraph();
+}
+['rampStartSlider', 'rampEndSlider', 'rampDurSlider'].forEach(id => $(id).addEventListener('input', rampCfg));
+function setRampUI(on) {
+  ui.rampOn = on;
+  $('rampToggle').checked = on;
+  $('rampToggleLabel').textContent = on ? 'ON' : 'OFF';
+  $('rampControls').style.opacity = on ? 1 : 0.35;
+  $('rampControls').style.pointerEvents = on ? 'auto' : 'none';
+}
+function rampProgress(f, p) {
+  $('rampStatus').textContent = Math.round(p * 100) + '% · ' + f.toFixed(1) + ' Hz';
+  $('rampProgressBar').style.width = (p * 100) + '%';
+  refresh();
+  if (p >= 1) {
+    setRampUI(false);
+    $('rampProgressBar').classList.remove('active'); $('rampProgressBar').classList.add('complete');
+    $('rampStatus').textContent = 'Completado · ' + f.toFixed(1) + ' Hz';
+  }
+}
+function beginRamp() {
+  $('rampProgressBar').classList.remove('complete'); $('rampProgressBar').classList.add('active');
+  $('rampProgressBar').style.width = '0%';
+  engine.startRamp(rampProgress);
+}
+$('rampToggle').addEventListener('change', e => {
+  setRampUI(e.target.checked);
+  engine.cancelRamp(true);
+  if (e.target.checked) {
+    if (engine.state.playing) beginRamp(); else $('rampStatus').textContent = 'Arranca al reproducir';
+  } else {
+    $('rampStatus').textContent = 'Inactivo'; $('rampProgressBar').style.width = '0%';
+  }
+});
+
+/* ── Capas armónicas ─────────────────────────────────────── */
+$('layer2Toggle').addEventListener('change', e => { engine.setLayer2On(e.target.checked); $('layer2ToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
+$('layer2GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer2Gain(v); $('layer2GainDisplay').textContent = pct(v); });
+$('layer3Toggle').addEventListener('change', e => { engine.setLayer3On(e.target.checked); $('layer3ToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
+$('layer3CarrierSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Carrier(v); $('layer3CarrierNum').value = v; });
+$('layer3CarrierNum').addEventListener('input', e => {
+  const v = parseFloat(e.target.value) || 80; engine.setLayer3Carrier(v);
+  $('layer3CarrierSlider').value = engine.state.layer3Carrier;
+});
+$('layer3BeatSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Beat(v); $('layer3BeatDisplay').textContent = fmt1(v) + ' Hz'; });
+$('layer3GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Gain(v); $('layer3GainDisplay').textContent = pct(v); });
+
+/* ── Refresco general ────────────────────────────────────── */
+function refresh() {
+  const s = engine.state, bs = brainState(s.beatFreq);
+  $('beatDisplay').textContent = fmt1(s.beatFreq);
+  const badge = $('brainState'); badge.textContent = bs.label; badge.className = 'beat-state ' + bs.cls;
+  $('beatSlider').value = s.beatFreq;
+  $('betaAltaWarning').classList.toggle('visible', s.beatFreq >= 20);
+
+  const warn = MODE_WARNINGS[s.mode];
+  $('modeWarningText').textContent = warn || '';
+  $('modeWarning').classList.toggle('visible', !!warn);
+
+  const car = engine.actualCarrier;
+  const lf = (car - s.beatFreq / 2).toFixed(2), hf = (car + s.beatFreq / 2).toFixed(2);
+  const lMuted = s.mode === 'right-only', rMuted = s.mode === 'left-only';
+  $('leftFreq').textContent  = lMuted ? '— silencio' : lf + ' Hz';
+  $('rightFreq').textContent = rMuted ? '— silencio' : hf + ' Hz';
+  $('leftBox').classList.toggle('muted', lMuted);
+  $('rightBox').classList.toggle('muted', rMuted);
+
+  $('playerStatus').innerHTML = s.playing
+    ? s.beatFreq.toFixed(1) + ' Hz' + (s.tipo !== 'senoidal' ? ' <span style="margin-left:6px;color:var(--tesla)">⚡ ' + TESLA[s.tipo] + ' Hz</span>' : '')
+    : 'Detenido';
+  $('visModeTag').textContent = s.mode.toUpperCase().replace('-', ' ');
+  $('visLabel').textContent = bs.label.toUpperCase() + ' · ' + fmt1(s.beatFreq) + ' Hz';
+
+  $('headphonesNote').textContent =
+    'Modo ' + s.mode + ' · ' + (s.lfoOn ? 'LFO ' + s.lfoPeriod + 's' : 'LFO off') + ' · ' +
+    (s.amOn ? 'tremolo ' + Math.round(s.amDepth * 100) + '%' : 'tremolo off') +
+    (s.layer2On ? ' · capa2f' : '') + (s.layer3On ? ' · capa3' : '') + ' — usa auriculares estéreo.';
+  if (s.tipo !== 'senoidal') buildTesla();
+  drawRampGraph();
+  updateMediaSession();
+}
+
+/* ── Indicador LFO ───────────────────────────────────────── */
+let lfoPhase = 0;
+function lfoLoop() {
+  const s = engine.state, on = s.playing && s.lfoOn;
+  let sin = 0;
+  if (on) { lfoPhase += 2 * Math.PI / s.lfoPeriod / 60; sin = Math.sin(lfoPhase); } else lfoPhase = 0;
+  const p = (sin + 1) / 2, edge = p > 0.85 || p < 0.15;
+  const pctw = on ? Math.round(p * 100) : 50;
+  const txt = 'fc = ' + (engine.actualCarrier + 2 * sin).toFixed(2) + ' Hz';
+  ['', '2'].forEach(k => {
+    $('lfoBar' + (k || '')).style.width = pctw + '%';
+    $('lfoText' + (k || '')).textContent = txt;
+    const dot = $('lfoDot' + k);
+    dot.style.opacity = edge && on ? 1 : 0.35;
+    dot.style.boxShadow = edge && on ? '0 0 8px var(--accent-glow)' : 'none';
+  });
+  $('lfoIndicator').style.opacity = on ? 0.85 : 0.3;
+  $('lfoIndicator2').style.opacity = on ? 0.85 : 0.3;
+  requestAnimationFrame(lfoLoop);
+}
+
+/* ── Visualizador ────────────────────────────────────────── */
+const vis = $('waveCanvas'), vctx = vis.getContext('2d');
+let vg = 0, vh = 0, vf = 0;
+function sizeVis() {
+  const dpr = window.devicePixelRatio || 1, r = vis.getBoundingClientRect();
+  vis.width = r.width * dpr; vis.height = r.height * dpr; vctx.scale(dpr, dpr);
+}
+window.addEventListener('resize', sizeVis);
+function drawVis() {
+  const s = engine.state, rect = vis.getBoundingClientRect(), W = rect.width, H = rect.height;
+  vctx.clearRect(0, 0, W, H);
+  const amp = 0.33 * H, mid = H / 2, stereo = s.mode === 'binaural' || s.mode === 'mono';
+  if (s.pinkVol > 0.02) {
+    vctx.beginPath();
+    for (let i = 0; i <= 320; i++) {
+      const x = i / 320 * W, y = mid + (2 * Math.random() - 1) * amp * 0.12 * s.pinkVol * 3;
+      i === 0 ? vctx.moveTo(x, y) : vctx.lineTo(x, y);
+    }
+    vctx.strokeStyle = 'rgba(194,138,180,0.25)'; vctx.lineWidth = 1; vctx.shadowBlur = 0; vctx.stroke();
+  }
+  vctx.beginPath();
+  for (let i = 0; i <= 320; i++) {
+    const t = i / 320, x = t * W;
+    const env = stereo ? Math.abs(Math.cos(Math.PI * t * (s.beatFreq / 4) + 0.12 * vg)) : 0.72;
+    const lm = s.lfoOn ? 1 + 0.08 * Math.sin(2 * Math.PI * t * 0.5 + vh) : 1;
+    const am = s.amOn ? 1 + s.amDepth * Math.sin(2 * Math.PI * t * (s.beatFreq / 3) + vf) : 1;
+    const y = mid + amp * env * lm * am * Math.sin(2 * Math.PI * t * 10 + vg);
+    i === 0 ? vctx.moveTo(x, y) : vctx.lineTo(x, y);
+  }
+  const col = { delta: 'rgba(106,127,173,0.88)', theta: 'rgba(122,168,122,0.88)', alpha: 'rgba(194,176,122,0.88)', beta: 'rgba(194,122,122,0.88)' }[brainState(s.beatFreq).cls];
+  vctx.strokeStyle = col; vctx.lineWidth = 1.6; vctx.shadowColor = col; vctx.shadowBlur = s.playing ? 9 : 0; vctx.stroke();
+  if (s.amOn && s.playing) {
+    vctx.beginPath();
+    for (let i = 0; i <= 320; i++) {
+      const t = i / 320, x = t * W;
+      const y = mid - (0.55 * amp + Math.max(0, Math.sin(2 * Math.PI * t * s.beatFreq * 0.6 + vf)) * amp * 0.18);
+      i === 0 ? vctx.moveTo(x, y) : vctx.lineTo(x, y);
+    }
+    vctx.strokeStyle = col.replace('0.88', '0.18'); vctx.lineWidth = 1; vctx.shadowBlur = 0; vctx.stroke();
+  }
+  if (s.playing) { vg += 0.019 * s.beatFreq; vh += 1 / s.lfoPeriod * 0.19; vf += 0.028 * s.beatFreq; }
+  requestAnimationFrame(drawVis);
+}
+
+/* ── Exportar WAV ────────────────────────────────────────── */
+$('durSlider').addEventListener('input', e => { $('durDisplay').textContent = e.target.value + ' min'; });
+let rendering = false;
+$('downloadBtn').addEventListener('click', async () => {
+  if (rendering) return;
+  rendering = true; $('downloadBtn').classList.add('rendering'); $('downloadBtn').disabled = true;
+  try {
+    const min = parseFloat($('durSlider').value), s = engine.state;
+    const blob = await engine.renderOfflineAudio(min * 60);
+    const url = URL.createObjectURL(blob);
+    const note = ui.noteIndex !== null ? NOTE_NAMES[ui.noteIndex] + (ui.micro ? ['', '_+33', '_+67'][ui.microIndex] : '') : Math.round(engine.actualCarrier) + 'Hz';
+    const name = 'HemiSync_' + note + '_' + s.beatFreq + 'Hz_' + brainState(s.beatFreq).label + '_' + s.mode + '_' +
+      (ui.tuning === 'equal' ? '12TET' : 'Pitagorica') + (ui.ref === 432 ? '_432Hz' : '') +
+      (s.layer2On ? '_2f' : '') + (s.layer3On ? '_L3' + s.layer3Carrier + 'Hz' : '') + '_' + min + 'min.wav';
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  } catch (err) { console.error('Render error:', err); }
+  finally { rendering = false; $('downloadBtn').classList.remove('rendering'); $('downloadBtn').disabled = false; }
+});
+
+/* ── Reproducción (botón flotante, lockscreen y segundo plano) ── */
+function startPlayback() {
+  if (engine.state.playing) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}  /* iOS: sigue sonando bloqueado y con modo silencio */
+  engine.start();
+  $('fabPlay').textContent = '⏹';
+  if (ui.rampOn) beginRamp();
+  refresh(); updateMediaSession(true);
+}
+function stopPlayback() {
+  if (!engine.state.playing) return;
+  engine.stop();
+  $('fabPlay').textContent = '▶';
+  if (ui.rampOn) $('rampStatus').textContent = 'Arranca al reproducir';
+  refresh(); updateMediaSession(true);
+}
+$('fabPlay').addEventListener('click', () => { engine.state.playing ? stopPlayback() : startPlayback(); });
+
+let lastMediaTitle = '';
+function updateMediaSession(force) {
+  if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+  const s = engine.state, title = 'Hemi-Sync · ' + fmt1(Math.round(s.beatFreq * 10) / 10) + ' Hz ' + brainState(s.beatFreq).label;
+  if (force || title !== lastMediaTitle) {
+    lastMediaTitle = title;
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'El Búnker', album: 'Sistema binaural', artwork: [{ src: 'favicon.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) {}
+  }
+  navigator.mediaSession.playbackState = s.playing ? 'playing' : 'paused';
+}
+if ('mediaSession' in navigator) {
+  const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+  h('play', startPlayback); h('pause', stopPlayback); h('stop', stopPlayback);
+}
+/* Si el sistema suspende el audio (llamada, cambio de app) y volvés, se reanuda y se resincroniza */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !engine.state.playing) return;
+  if (engine.ctx && engine.ctx.state !== 'running') engine.ctx.resume();
+  if (engine.mediaEl && engine.mediaEl.paused) { const p = engine.mediaEl.play(); if (p && p.catch) p.catch(() => {}); }
+  if (engine._rampTick) engine._rampTick();
+  refresh();
+});
+
+/* ── Gráficos de la guía ─────────────────────────────────── */
+function zoneColor(hz, a) {
+  const c = hz <= 4 ? '106,127,173' : hz <= 8 ? '122,168,122' : hz <= 12 ? '194,176,122' : '194,122,122';
+  return 'rgba(' + c + ',' + a + ')';
+}
+function drawRampGraph() {
+  const cv = $('graphRamp'); if (!cv || !$('manualContent').classList.contains('open')) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const PL = 48, PR = 16, PT = 16, PB = 36, PW = W - PL - PR, PH = H - PT - PB;
+  const s = engine.state, a = s.rampStart, b = s.rampEnd, dur = s.rampDuration / 60;
+  const maxY = Math.max(30, Math.ceil(Math.max(a, b) / 5) * 5);
+  const Y = f => PT + PH - (f / maxY) * PH;
+  c.clearRect(0, 0, W, H);
+  const bands = [
+    { lo: 20, hi: 30, label: 'β↑ Beta Alta', col: 'rgba(194,122,122,0.10)' },
+    { lo: 12, hi: 20, label: 'β Beta', col: 'rgba(194,122,122,0.12)' },
+    { lo: 8, hi: 12, label: 'α Alpha', col: 'rgba(194,176,122,0.12)' },
+    { lo: 4, hi: 8, label: 'θ Theta', col: 'rgba(122,168,122,0.12)' },
+    { lo: 1, hi: 4, label: 'δ Delta', col: 'rgba(106,127,173,0.12)' },
+  ];
+  if (maxY > 30) bands.unshift({ lo: 30, hi: maxY, label: 'γ Gamma', col: 'rgba(194,138,180,0.10)' });
+  bands.forEach(z => {
+    const y1 = Y(z.lo), y2 = Y(z.hi);
+    c.fillStyle = z.col; c.fillRect(PL, y2, PW, y1 - y2);
+    c.fillStyle = 'rgba(255,255,255,0.25)'; c.font = '9px DM Mono, monospace'; c.textAlign = 'left';
+    c.fillText(z.label, PL + 4, y2 + 12);
+  });
+  const step = maxY > 30 ? 10 : 5;
+  c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1;
+  for (let f = 0; f <= maxY; f += step) {
+    const y = Y(f);
+    c.beginPath(); c.moveTo(PL, y); c.lineTo(W - PR, y); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.25)'; c.font = '9px DM Mono, monospace'; c.textAlign = 'right';
+    c.fillText(f + ' Hz', PL - 6, y + 3);
+  }
+  c.textAlign = 'left'; c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillText('Frecuencia', PL, 12);
+  c.textAlign = 'center'; c.fillText('Tiempo (minutos)', PL + PW / 2, H - 4);
+  c.fillText('0', PL, H - 20); c.fillText(fmt1(dur), PL + PW, H - 20);
+  /* recorrido: se colorea según la zona que atraviesa */
+  const N = 120;
+  c.lineWidth = 2.5;
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N;
+    const f0 = a + (b - a) * t0, f1 = a + (b - a) * t1;
+    c.beginPath(); c.moveTo(PL + t0 * PW, Y(f0)); c.lineTo(PL + t1 * PW, Y(f1));
+    c.strokeStyle = zoneColor((f0 + f1) / 2, 0.9); c.stroke();
+  }
+  c.fillStyle = 'rgba(255,255,255,0.7)'; c.font = 'bold 10px DM Mono, monospace';
+  c.textAlign = 'left';  c.fillText('Inicio ' + fmt1(a) + ' Hz', PL + 6, Math.max(PT + 10, Y(a) - 8));
+  c.textAlign = 'right'; c.fillText('Fin ' + fmt1(b) + ' Hz', PL + PW - 4, Math.min(PT + PH - 4, Y(b) + 16));
+  c.beginPath(); c.arc(PL, Y(a), 3.5, 0, 2 * Math.PI); c.fillStyle = '#c27a7a'; c.fill();
+  c.beginPath(); c.arc(PL + PW, Y(b), 3.5, 0, 2 * Math.PI); c.fillStyle = '#7aa87a'; c.fill();
+}
+function drawBinauralGraph() {
+  const cv = $('graphBinaural'); if (!cv) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, w = W - 20, h = H - 20;
+  c.clearRect(0, 0, W, H);
+  c.beginPath(); let first = true;
+  for (let i = 0; i <= 600; i++) {
+    const t = i / 600 * 1.2, x = 10 + i / 600 * w;
+    const y = H / 2 + 0.22 * h * (Math.sin(2 * Math.PI * 10.5 * t) + Math.sin(2 * Math.PI * 13.5 * t));
+    first ? c.moveTo(x, y) : c.lineTo(x, y); first = false;
+  }
+  c.strokeStyle = 'rgba(138,180,194,0.8)'; c.lineWidth = 1.5; c.shadowColor = 'rgba(138,180,194,0.15)'; c.shadowBlur = 4; c.stroke(); c.shadowBlur = 0;
+  c.beginPath(); first = true;
+  for (let i = 0; i <= 600; i++) {
+    const t = i / 600 * 1.2, x = 10 + i / 600 * w, y = H / 2 - Math.abs(Math.cos(3 * Math.PI * t)) * h * 0.22;
+    first ? c.moveTo(x, y) : c.lineTo(x, y); first = false;
+  }
+  for (let i = 600; i >= 0; i--) {
+    const t = i / 600 * 1.2, x = 10 + i / 600 * w, y = H / 2 + Math.abs(Math.cos(3 * Math.PI * t)) * h * 0.22;
+    c.lineTo(x, y);
+  }
+  c.closePath(); c.fillStyle = 'rgba(138,180,194,0.06)'; c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.08)'; c.setLineDash([3, 4]); c.lineWidth = 1;
+  for (let i = 0; i < 4; i++) { const o = i / 3, x = 10 + o / 1.2 * w; c.beginPath(); c.moveTo(x, 10); c.lineTo(x, H - 10); c.stroke(); }
+  c.setLineDash([]);
+  c.fillStyle = 'rgba(255,255,255,0.25)'; c.font = '9px DM Mono, monospace'; c.textAlign = 'center';
+  c.fillText('← 1 ciclo de batido →', 10 + w / 2, H - 2);
+  c.fillText('(|f₁ − f₂| = 3 Hz)', 10 + w / 2, 22);
+}
+$('manualToggle').addEventListener('click', () => {
+  const open = $('manualContent').classList.toggle('open');
+  $('manualToggle').classList.toggle('open', open);
+  $('manualToggle').setAttribute('aria-expanded', open);
+  if (open) { drawBinauralGraph(); drawRampGraph(); }
+});
+
+/* ── Init ────────────────────────────────────────────────── */
+buildNotes(); buildTesla(); refresh(); sizeVis(); drawVis(); lfoLoop();
+</script>
+
+<!-- ── PDF Viewer Modal ── -->
+<div class="pdf-modal-overlay" id="pdfModal">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header">
+      <span>CIA-RDP96-00788R001700210016-5 — Gateway Process</span>
+      <button class="pdf-modal-close" id="pdfModalClose">&times;</button>
+    </div>
+    <div class="pdf-toolbar">
+      <a class="pdf-tool-link" href="cia-rdp96-00788r001700210016-5_text.pdf" download>Descargar PDF</a>
+      <a class="pdf-tool-link" href="https://www.chatpdf.com/" target="_blank" rel="noopener">Explicar con ChatPDF →</a>
+    </div>
+    <embed id="pdfFrame" type="application/pdf" src="">
+  </div>
+</div>
+
+<script>
+// ── PDF viewer ──────────────────────────────────────────────────
+const PDF_PATH = 'cia-rdp96-00788r001700210016-5_text.pdf';
+const pdfModal = document.getElementById('pdfModal');
+const pdfFrame = document.getElementById('pdfFrame');
+
+function openPDF(page) {
+  pdfFrame.src = PDF_PATH + '#page=' + page;
+  pdfModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePDF() {
+  pdfModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('pdfModalClose').addEventListener('click', closePDF);
+
+pdfModal.addEventListener('click', e => {
+  if (e.target === pdfModal) closePDF();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && pdfModal.classList.contains('open')) closePDF();
+});
+
+document.querySelectorAll('.pdf-ref').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    openPDF(parseInt(a.dataset.page));
+  });
+});
+</script>
+</body>
+</html>
