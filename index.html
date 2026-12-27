@@ -330,6 +330,18 @@
   .bw-close { margin-left: auto; background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.5rem; }
   .num-inline { display: flex; align-items: center; gap: 4px; }
   .range-pad { margin-bottom: 9px; }
+
+  /* Experimentos y avisos de rango */
+  .exp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .exp-row:last-of-type { margin-bottom: 0; }
+  .exp-k { flex: 1 1 150px; font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); }
+  .exp-row .btn-row { justify-content: flex-start; }
+  .range-warn { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(194,149,122,0.35); background: rgba(194,149,122,0.06); font-family: 'DM Mono', monospace; font-size: 0.52rem; line-height: 1.6; color: var(--warn); }
+  .range-warn.visible { display: block; }
+  .range-warn p + p { margin-top: 4px; }
+  .hz-hint { display: none; margin: -4px 0 10px; font-family: 'DM Mono', monospace; font-size: 0.48rem; line-height: 1.6; color: var(--warn); }
+  .hz-hint.visible { display: block; }
+  .hz-range-note { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -379,10 +391,11 @@
       </div>
       <div class="manual-hz">
         <span class="k">Frecuencia manual:</span>
-        <input type="number" class="hz-input w90" id="manualHz" step="0.1" value="200.0">
+        <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="hz-input w90" id="manualHz" value="200.0" aria-label="Frecuencia manual en Hz">
         <span class="u">Hz</span>
         <span class="found" id="manualFound"></span>
       </div>
+      <div class="hz-hint" id="carrierHint" role="status" aria-live="polite"></div>
       <div class="notes-grid4" id="notesGrid"></div>
     </div>
   </div>
@@ -596,8 +609,9 @@
           </div>
         </div>
         <p class="mod-desc">Duplica la portadora y el batido (<em>f</em> → <em>2f</em>, <em>Δ</em> → <em>2Δ</em>). Refuerza el arrastre evitando la habituación.</p>
-        <div class="mod-header"><div class="mod-label">Volumen relativo</div><div class="mod-value" id="layer2GainDisplay">50%</div></div>
-        <input type="range" id="layer2GainSlider" min="0" max="1" step="0.01" value="0.5">
+        <div class="mod-header"><div class="mod-label">Volumen relativo</div><div class="mod-value" id="layer2GainDisplay">35% · −18 dB</div></div>
+        <input type="range" id="layer2GainSlider" min="0" max="1" step="0.01" value="0.35">
+        <p class="mod-desc">Curva perceptual: la ganancia efectiva crece con el cuadrado del control (−18 dB por defecto respecto al tono base).</p>
       </div>
 
       <div class="mod-divider"></div>
@@ -616,13 +630,36 @@
         <p class="mod-desc">Añade un par de frecuencias independiente con su propio batido. Crea una red de arrastre multicapa más compleja.</p>
         <div class="mod-header">
           <div class="mod-label">Portadora</div>
-          <div class="mod-value num-inline"><input type="number" class="hz-input w70" id="layer3CarrierNum" value="250">Hz</div>
+          <div class="mod-value num-inline"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="hz-input w70" id="layer3CarrierNum" value="250" aria-label="Portadora independiente en Hz">Hz</div>
         </div>
-        <input type="range" id="layer3CarrierSlider" min="80" max="1000" step="1" value="250">
+        <input type="range" id="layer3CarrierSlider" min="0" max="1000" step="any" value="422">
+        <p class="mod-desc hz-range-note">Entrada libre de 20 a 20.000 Hz (coma o punto). El deslizador usa escala logarítmica.</p>
         <div class="mod-header"><div class="mod-label">Batido</div><div class="mod-value" id="layer3BeatDisplay">4 Hz</div></div>
         <input type="range" id="layer3BeatSlider" min="0.5" max="50" step="0.5" value="4">
-        <div class="mod-header"><div class="mod-label">Volumen relativo</div><div class="mod-value" id="layer3GainDisplay">50%</div></div>
+        <div class="mod-header"><div class="mod-label">Volumen relativo</div><div class="mod-value" id="layer3GainDisplay">50% · −12 dB</div></div>
         <input type="range" id="layer3GainSlider" min="0" max="1" step="0.01" value="0.5">
+      </div>
+    </div>
+    <div class="range-warn" id="layerWarn" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- ── EXPERIMENTOS ── -->
+  <div class="card">
+    <div class="card-label">Experimentos <span class="badge badge-new">Hz LIBRE</span></div>
+    <p class="mod-desc">Pruebas de portadora fuera del rango binaural clásico. Cada entrada manual acepta frecuencias de 20 a 20.000 Hz y avisa en lugar de bloquear. El documento del Gateway Process atribuye a la técnica de salida del cuerpo de Monroe «Beta signals of around 2877.3 CPS»: acá se aplica como tono portadora audible (un timbre muy agudo), no como frecuencia de batido EEG.</p>
+    <div class="sep"></div>
+    <div class="exp-row">
+      <span class="exp-k">Capa 1 · Portadora base</span>
+      <div class="btn-row">
+        <button class="tuning-btn small exp-btn" data-exp-target="base" data-exp-hz="2877.3">2877,3 Hz</button>
+        <button class="tuning-btn small exp-btn" data-exp-target="base" data-exp-hz="2877.6">2877,6 Hz</button>
+      </div>
+    </div>
+    <div class="exp-row">
+      <span class="exp-k">Capa 3 · Portadora independiente</span>
+      <div class="btn-row">
+        <button class="tuning-btn small exp-btn" data-exp-target="layer3" data-exp-hz="2877.3">2877,3 Hz</button>
+        <button class="tuning-btn small exp-btn" data-exp-target="layer3" data-exp-hz="2877.6">2877,6 Hz</button>
       </div>
     </div>
   </div>
@@ -829,6 +866,25 @@ const TESLA_BTNS = [
 ];
 const SCI = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 
+const FREQ_MIN = 20, FREQ_MAX = 20000, TYPICAL_CARRIER_MAX = 1500;
+const L3_SLIDER_MAX = 1000, L3_SLIDER_MIN_HZ = 20, L3_SLIDER_MAX_HZ = 8000;
+
+/* Acepta coma o punto decimal y descarta cualquier otro carácter */
+function parseLocalNumber(str) {
+  const t = String(str).trim().replace(/\s+/g, '').replace(',', '.');
+  if (!/^\d*\.?\d*$/.test(t) || t === '' || t === '.') return null;
+  const v = parseFloat(t);
+  return Number.isFinite(v) ? v : null;
+}
+function fmtHzInput(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+function fmtHz(v) { return v >= 100 ? v.toFixed(1) : v.toFixed(2); }
+function gainLabel(v) {
+  if (v <= 0) return '0%';
+  return Math.round(v * 100) + '% · ' + (20 * Math.log10(v * v)).toFixed(0).replace('-', '−') + ' dB';
+}
+const l3SliderToHz = v => L3_SLIDER_MIN_HZ * Math.pow(L3_SLIDER_MAX_HZ / L3_SLIDER_MIN_HZ, v / L3_SLIDER_MAX);
+const l3HzToSlider = hz => L3_SLIDER_MAX * Math.log(Math.max(L3_SLIDER_MIN_HZ, Math.min(L3_SLIDER_MAX_HZ, hz)) / L3_SLIDER_MIN_HZ) / Math.log(L3_SLIDER_MAX_HZ / L3_SLIDER_MIN_HZ);
+
 const BRAINWAVE = {
   delta: { symbol:'Δ', label:'Delta', range:'0.5 Hz – 4 Hz',  state:'Sueño profundo y reparador (sin sueños).', desc:'Es la frecuencia más baja. Asociada con procesos de curación, regeneración física y descanso absoluto del sistema nervioso.' },
   theta: { symbol:'Θ', label:'Theta', range:'4 Hz – 8 Hz',    state:'Meditación profunda, sueño REM y estados de trance o hipnosis.', desc:'Umbral entre el consciente y el subconsciente. Alta creatividad, introspección y visualización.' },
@@ -862,7 +918,8 @@ function nearestNote(hz, tuning, ref) {
     if (!best || d < best.d) best = { d, i };
   }
   const m = MIDI_NOTES[best.i];
-  return { es: NOTE_NAMES[best.i], sci: SCI[m % 12] + (Math.floor(m / 12) - 1) };
+  const f = noteFreq(best.i, tuning, ref, false, 0);
+  return { d: Math.abs(f - hz), hz: f, es: NOTE_NAMES[best.i], sci: SCI[m % 12] + (Math.floor(m / 12) - 1) };
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -876,7 +933,7 @@ class HemiEngine {
       playing: false, beatFreq: 4, carrierFreq: 200, tipo: 'senoidal', volumen: 0.6,
       rampStart: 14, rampEnd: 5, rampDuration: 300,
       pinkVol: 0.2, lfoPeriod: 12, lfoOn: true, amDepth: 0.12, amOn: true,
-      layer2On: true, layer2Gain: 0.5, layer3On: true, layer3Gain: 0.5, layer3Carrier: 250, layer3Beat: 4,
+      layer2On: true, layer2Gain: 0.35, layer3On: true, layer3Gain: 0.5, layer3Carrier: 250, layer3Beat: 4,
       mode: 'binaural',
     };
   }
@@ -892,13 +949,25 @@ class HemiEngine {
     param.linearRampToValueAtTime(v, now + 0.015);
   }
   get actualBeat() { return this.state.beatFreq; }
+  get nyquist() { return this.ctx ? this.ctx.sampleRate / 2 : 22050; }
   get actualCarrier() {
     const s = this.state;
     if (s.tipo.startsWith('tesla_')) return TESLA[s.tipo] || s.carrierFreq;
-    return Math.max(100, s.carrierFreq);
+    return Math.max(FREQ_MIN, s.carrierFreq);
   }
   get lf() { return this.actualCarrier - this.actualBeat / 2; }
   get hf() { return this.actualCarrier + this.actualBeat / 2; }
+  /* Ganancia efectiva de las capas armónicas: curva soft-knee (control²) */
+  get layer2GainEffective() {
+    const s = this.state;
+    return s.layer2On && 2 * this.hf < this.nyquist ? s.layer2Gain * s.layer2Gain : 0;
+  }
+  get layer3GainEffective() {
+    const s = this.state;
+    return s.layer3On ? s.layer3Gain * s.layer3Gain : 0;
+  }
+  /* El batido no puede superar 2×(portadora−1) o el canal quedaría en frecuencia negativa */
+  beatLimit(carrier) { return Math.max(0.5, Math.min(50, 2 * (carrier - 1))); }
 
   createPinkNoise(ctx) {
     /* Buffer en loop: corre en el hilo de audio, no se corta con la pantalla bloqueada */
@@ -1010,11 +1079,11 @@ class HemiEngine {
     this.amDCOffset.start(); this.amLFO.start();
 
     /* Ganancias capas 2 y 3 */
-    this.gainL2 = c.createGain(); this.gainL2.gain.setValueAtTime(s.layer2On ? s.layer2Gain : 0, t);
-    this.gainR2 = c.createGain(); this.gainR2.gain.setValueAtTime(s.layer2On ? s.layer2Gain : 0, t);
+    this.gainL2 = c.createGain(); this.gainL2.gain.setValueAtTime(this.layer2GainEffective, t);
+    this.gainR2 = c.createGain(); this.gainR2.gain.setValueAtTime(this.layer2GainEffective, t);
     this.gainL2.connect(this.leftGain); this.gainR2.connect(this.rightGain);
-    this.gainL3 = c.createGain(); this.gainL3.gain.setValueAtTime(s.layer3On ? s.layer3Gain : 0, t);
-    this.gainR3 = c.createGain(); this.gainR3.gain.setValueAtTime(s.layer3On ? s.layer3Gain : 0, t);
+    this.gainL3 = c.createGain(); this.gainL3.gain.setValueAtTime(this.layer3GainEffective, t);
+    this.gainR3 = c.createGain(); this.gainR3.gain.setValueAtTime(this.layer3GainEffective, t);
     this.gainL3.connect(this.leftGain); this.gainR3.connect(this.rightGain);
 
     /* LFO de barrido (±2 Hz capa 1, ±4 Hz capa 2) */
@@ -1086,9 +1155,21 @@ class HemiEngine {
     if (this.amLFO) this.smooth(this.amLFO.frequency, this.actualBeat, a);
   }
 
-  setBeat(v)    { this.state.beatFreq = Math.max(0.5, Math.min(50, v)); if (this.state.playing) this.updateOscFreqs(); }
-  setCarrier(v) { this.state.carrierFreq = Math.max(100, v); if (this.state.playing) this.updateOscFreqs(); }
-  setTipo(v)    { this.state.tipo = v; if (this.state.playing) this.updateOscFreqs(); }
+  setBeat(v)    { this.state.beatFreq = Math.max(0.5, Math.min(50, this.beatLimit(this.actualCarrier), v)); if (this.state.playing) this.updateOscFreqs(); this.updateLayerGains(); }
+  setCarrier(v) {
+    this.state.carrierFreq = Math.max(FREQ_MIN, Math.min(FREQ_MAX, v));
+    const lim = this.beatLimit(this.actualCarrier);
+    if (this.state.beatFreq > lim) this.state.beatFreq = lim;
+    if (this.state.playing) this.updateOscFreqs();
+    this.updateLayerGains();
+  }
+  setTipo(v) {
+    this.state.tipo = v;
+    const lim = this.beatLimit(this.actualCarrier);
+    if (this.state.beatFreq > lim) this.state.beatFreq = lim;
+    if (this.state.playing) this.updateOscFreqs();
+    this.updateLayerGains();
+  }
   setPinkVol(v) { this.state.pinkVol = Math.max(0, Math.min(1, v)); if (this.pinkGain) this.smooth(this.pinkGain.gain, 0.4 * this.state.pinkVol); }
   setLfoOn(on) {
     this.state.lfoOn = on;
@@ -1106,18 +1187,22 @@ class HemiEngine {
     if (this.state.playing) { this.teardownAMOnChannels(); this.routeOscillators(); this.setupAMOnChannels(); }
   }
   updateLayerGains() {
-    const s = this.state;
-    if (this.gainL2) this.gainL2.gain.value = s.layer2On ? s.layer2Gain : 0;
-    if (this.gainR2) this.gainR2.gain.value = s.layer2On ? s.layer2Gain : 0;
-    if (this.gainL3) this.gainL3.gain.value = s.layer3On ? s.layer3Gain : 0;
-    if (this.gainR3) this.gainR3.gain.value = s.layer3On ? s.layer3Gain : 0;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, g2 = this.layer2GainEffective, g3 = this.layer3GainEffective;
+    [this.gainL2, this.gainR2].forEach(n => { if (n) this.smooth(n.gain, g2, t); });
+    [this.gainL3, this.gainR3].forEach(n => { if (n) this.smooth(n.gain, g3, t); });
   }
   setLayer2On(v)   { this.state.layer2On = v; this.updateLayerGains(); }
   setLayer2Gain(v) { this.state.layer2Gain = Math.max(0, Math.min(1, v)); this.updateLayerGains(); }
   setLayer3On(v)   { this.state.layer3On = v; this.updateLayerGains(); }
   setLayer3Gain(v) { this.state.layer3Gain = Math.max(0, Math.min(1, v)); this.updateLayerGains(); }
-  setLayer3Carrier(v) { this.state.layer3Carrier = Math.max(80, Math.min(1000, v)); if (this.state.playing) this.updateOscFreqs(); }
-  setLayer3Beat(v)    { this.state.layer3Beat = Math.max(0.5, Math.min(50, v)); if (this.state.playing) this.updateOscFreqs(); }
+  setLayer3Carrier(v) {
+    this.state.layer3Carrier = Math.max(FREQ_MIN, Math.min(FREQ_MAX, v));
+    const lim = this.beatLimit(this.state.layer3Carrier);
+    if (this.state.layer3Beat > lim) this.state.layer3Beat = lim;
+    if (this.state.playing) this.updateOscFreqs();
+  }
+  setLayer3Beat(v)    { this.state.layer3Beat = Math.max(0.5, Math.min(50, this.beatLimit(this.state.layer3Carrier), v)); if (this.state.playing) this.updateOscFreqs(); }
   setRampConfig(a, b, secs) { this.state.rampStart = a; this.state.rampEnd = b; this.state.rampDuration = secs; }
 
   startRamp(cb) {
@@ -1186,10 +1271,12 @@ class HemiEngine {
     const am = oc.createOscillator(); am.type = 'sine'; am.frequency.value = this.actualBeat;
     const amg = oc.createGain(); amg.gain.value = s.amOn ? s.amDepth : 0;
     am.connect(amg);
-    const l2l = oc.createGain(); l2l.gain.value = s.layer2On ? s.layer2Gain : 0; l2l.connect(gl);
-    const l2r = oc.createGain(); l2r.gain.value = s.layer2On ? s.layer2Gain : 0; l2r.connect(gr);
-    const l3l = oc.createGain(); l3l.gain.value = s.layer3On ? s.layer3Gain : 0; l3l.connect(gl);
-    const l3r = oc.createGain(); l3r.gain.value = s.layer3On ? s.layer3Gain : 0; l3r.connect(gr);
+    const l2g = s.layer2On && 2 * (this.actualCarrier + this.actualBeat / 2) < 22050 ? s.layer2Gain * s.layer2Gain : 0;
+    const l3g = s.layer3On ? s.layer3Gain * s.layer3Gain : 0;
+    const l2l = oc.createGain(); l2l.gain.value = l2g; l2l.connect(gl);
+    const l2r = oc.createGain(); l2r.gain.value = l2g; l2r.connect(gr);
+    const l3l = oc.createGain(); l3l.gain.value = l3g; l3l.connect(gl);
+    const l3r = oc.createGain(); l3r.gain.value = l3g; l3r.connect(gr);
     const lf = this.lf, hf = this.hf;
     const mk = f => { const o = oc.createOscillator(); o.type = 'sine'; o.frequency.value = f; return o; };
     const o1l = mk(lf), o1r = mk(hf), o2l = mk(2 * lf), o2r = mk(2 * hf);
@@ -1276,13 +1363,18 @@ $('microToggle').addEventListener('change', e => {
   reapplyNote();
 });
 $('manualHz').addEventListener('input', e => {
-  const v = parseFloat(e.target.value);
-  if (!isNaN(v) && v > 0) {
-    engine.setCarrier(v);
-    const n = nearestNote(v, ui.tuning, ui.ref);
-    $('manualFound').textContent = '→ ' + n.es + ' (' + n.sci + ')';
-    refresh();
-  }
+  const v = parseLocalNumber(e.target.value);
+  if (v === null || v <= 0) { $('manualFound').textContent = ''; return; }
+  if (engine.state.tipo !== 'senoidal') { engine.setTipo('senoidal'); buildTesla(); }
+  if (ui.noteIndex !== null) { ui.noteIndex = null; ui.microIndex = 0; buildNotes(); }
+  engine.setCarrier(v);
+  const car = engine.actualCarrier;
+  const n = nearestNote(car, ui.tuning, ui.ref);
+  $('manualFound').textContent = n.d <= car * 0.06 ? '→ ' + n.es + ' (' + n.sci + ')' : '';
+  refresh();
+});
+$('manualHz').addEventListener('change', e => {
+  if (parseLocalNumber(e.target.value) !== null) e.target.value = fmtHzInput(engine.actualCarrier);
 });
 
 /* ── Tesla ───────────────────────────────────────────────── */
@@ -1303,8 +1395,8 @@ function buildTesla() {
       if (isT) engine.setCarrier(TESLA[t.key]);
       else {
         // volver a senoidal: recuperar la nota / frecuencia manual elegida
-        const mv = parseFloat($('manualHz').value);
-        const hz = ui.noteIndex !== null ? noteFreq(ui.noteIndex, ui.tuning, ui.ref, ui.micro, ui.microIndex) : (isNaN(mv) ? 200 : mv);
+        const mv = parseLocalNumber($('manualHz').value);
+        const hz = ui.noteIndex !== null ? noteFreq(ui.noteIndex, ui.tuning, ui.ref, ui.micro, ui.microIndex) : (mv === null || mv <= 0 ? 200 : mv);
         engine.setCarrier(hz);
       }
       buildTesla(); refresh();
@@ -1389,15 +1481,49 @@ $('rampToggle').addEventListener('change', e => {
 
 /* ── Capas armónicas ─────────────────────────────────────── */
 $('layer2Toggle').addEventListener('change', e => { engine.setLayer2On(e.target.checked); $('layer2ToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
-$('layer2GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer2Gain(v); $('layer2GainDisplay').textContent = pct(v); });
+$('layer2GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer2Gain(v); $('layer2GainDisplay').textContent = gainLabel(v); });
 $('layer3Toggle').addEventListener('change', e => { engine.setLayer3On(e.target.checked); $('layer3ToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
-$('layer3CarrierSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Carrier(v); $('layer3CarrierNum').value = v; });
-$('layer3CarrierNum').addEventListener('input', e => {
-  const v = parseFloat(e.target.value) || 80; engine.setLayer3Carrier(v);
-  $('layer3CarrierSlider').value = engine.state.layer3Carrier;
+$('layer3CarrierSlider').addEventListener('input', e => {
+  engine.setLayer3Carrier(Math.round(l3SliderToHz(parseFloat(e.target.value)) * 10) / 10);
+  $('layer3CarrierNum').value = fmtHzInput(engine.state.layer3Carrier);
+  refresh();
 });
-$('layer3BeatSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Beat(v); $('layer3BeatDisplay').textContent = fmt1(v) + ' Hz'; });
-$('layer3GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Gain(v); $('layer3GainDisplay').textContent = pct(v); });
+$('layer3CarrierNum').addEventListener('input', e => {
+  const v = parseLocalNumber(e.target.value);
+  if (v === null || v <= 0) return;
+  engine.setLayer3Carrier(v);
+  $('layer3CarrierSlider').value = l3HzToSlider(engine.state.layer3Carrier);
+  refresh();
+});
+$('layer3CarrierNum').addEventListener('change', e => { e.target.value = fmtHzInput(engine.state.layer3Carrier); });
+$('layer3BeatSlider').addEventListener('input', e => {
+  engine.setLayer3Beat(parseFloat(e.target.value));
+  e.target.value = engine.state.layer3Beat;
+  $('layer3BeatDisplay').textContent = fmt1(engine.state.layer3Beat) + ' Hz';
+  refresh();
+});
+$('layer3GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer3Gain(v); $('layer3GainDisplay').textContent = gainLabel(v); });
+
+/* ── Experimentos (portadoras libres) ────────────────────── */
+document.querySelectorAll('.exp-btn').forEach(b => b.addEventListener('click', () => {
+  const hz = parseFloat(b.dataset.expHz);
+  if (b.dataset.expTarget === 'base') {
+    if (engine.state.tipo !== 'senoidal') { engine.setTipo('senoidal'); buildTesla(); }
+    ui.noteIndex = null; ui.microIndex = 0; buildNotes();
+    $('manualFound').textContent = '';
+    engine.setCarrier(hz);
+    $('manualHz').value = fmtHzInput(engine.actualCarrier);
+  } else {
+    engine.setLayer3On(true);
+    $('layer3Toggle').checked = true; $('layer3ToggleLabel').textContent = 'ON';
+    engine.setLayer3Carrier(hz);
+    $('layer3CarrierNum').value = fmtHzInput(engine.state.layer3Carrier);
+    $('layer3CarrierSlider').value = l3HzToSlider(engine.state.layer3Carrier);
+    $('layer3BeatSlider').value = engine.state.layer3Beat;
+    $('layer3BeatDisplay').textContent = fmt1(engine.state.layer3Beat) + ' Hz';
+  }
+  refresh();
+}));
 
 /* ── Refresco general ────────────────────────────────────── */
 function refresh() {
@@ -1418,6 +1544,29 @@ function refresh() {
   $('rightFreq').textContent = rMuted ? '— silencio' : hf + ' Hz';
   $('leftBox').classList.toggle('muted', lMuted);
   $('rightBox').classList.toggle('muted', rMuted);
+
+  /* Avisos de rango: se informa, no se bloquea */
+  const nyq = engine.nyquist;
+  const baseHint = car > TYPICAL_CARRIER_MAX
+    ? 'Portadora ' + fmtHz(car) + ' Hz fuera del rango binaural típico (hasta ' + TYPICAL_CARRIER_MAX + ' Hz): se percibe como tono agudo. Probá con volumen bajo y sesiones cortas.'
+    : '';
+  $('carrierHint').textContent = baseHint;
+  $('carrierHint').classList.toggle('visible', !!baseHint);
+
+  const layerHints = [];
+  if (s.layer2On && 2 * (car + s.beatFreq / 2) >= nyq) layerHints.push('Capa 2 silenciada: 2f (' + fmtHz(2 * (car + s.beatFreq / 2)) + ' Hz) supera el límite de Nyquist (' + Math.round(nyq) + ' Hz).');
+  if (s.layer3On && s.layer3Carrier > TYPICAL_CARRIER_MAX) layerHints.push('Capa 3: ' + fmtHz(s.layer3Carrier) + ' Hz está fuera del rango binaural típico; funciona como tono de referencia agudo.');
+  if (s.layer3On && s.layer3Carrier + s.layer3Beat / 2 >= nyq) layerHints.push('Capa 3: el canal derecho (' + fmtHz(s.layer3Carrier + s.layer3Beat / 2) + ' Hz) supera Nyquist.');
+  $('layerWarn').innerHTML = layerHints.map(t => '<p>' + t + '</p>').join('');
+  $('layerWarn').classList.toggle('visible', layerHints.length > 0);
+
+  document.querySelectorAll('.exp-btn').forEach(b => {
+    const hz = parseFloat(b.dataset.expHz);
+    const active = b.dataset.expTarget === 'base'
+      ? Math.abs(car - hz) < 0.05
+      : s.layer3On && Math.abs(s.layer3Carrier - hz) < 0.05;
+    b.classList.toggle('active', active);
+  });
 
   $('playerStatus').innerHTML = s.playing
     ? s.beatFreq.toFixed(1) + ' Hz' + (s.tipo !== 'senoidal' ? ' <span style="margin-left:6px;color:var(--tesla)">⚡ ' + TESLA[s.tipo] + ' Hz</span>' : '')
@@ -1649,6 +1798,9 @@ $('manualToggle').addEventListener('click', () => {
 });
 
 /* ── Init ────────────────────────────────────────────────── */
+$('layer3CarrierSlider').value = l3HzToSlider(engine.state.layer3Carrier);
+$('layer2GainDisplay').textContent = gainLabel(engine.state.layer2Gain);
+$('layer3GainDisplay').textContent = gainLabel(engine.state.layer3Gain);
 buildNotes(); buildTesla(); refresh(); sizeVis(); drawVis(); lfoLoop();
 </script>
 
