@@ -342,6 +342,19 @@
   .hz-hint { display: none; margin: -4px 0 10px; font-family: 'DM Mono', monospace; font-size: 0.48rem; line-height: 1.6; color: var(--warn); }
   .hz-hint.visible { display: block; }
   .hz-range-note { margin-top: 8px; }
+
+  /* Rondas CAFL */
+  .round-list-input { display: block; width: 100%; min-height: 52px; margin: 10px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.02); color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.55rem; line-height: 1.7; letter-spacing: 0.04em; resize: vertical; outline: none; }
+  .round-list-input:focus { border-color: var(--accent); }
+  .round-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .round-chip { padding: 4px 9px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s; }
+  .round-chip:hover { border-color: var(--border-bright); color: var(--text); }
+  .round-chip.done { opacity: 0.45; }
+  .round-chip.active { background: rgba(138,180,194,0.14); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+  #roundStepBar { transition: width 0.25s linear; }
+  .round-start { padding: 11px 22px; border: 1px solid var(--accent); border-radius: 999px; background: rgba(138,180,194,0.08); color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; transition: all 0.22s; }
+  .round-start:hover { background: rgba(138,180,194,0.16); box-shadow: 0 0 14px var(--accent-glow); }
+  .round-start.running { background: var(--accent); border-color: var(--accent); color: #04070a; box-shadow: 0 0 16px var(--accent-glow); }
 </style>
 </head>
 <body>
@@ -664,6 +677,67 @@
     </div>
   </div>
 
+  <!-- ── RONDAS CAFL ── -->
+  <div class="card">
+    <div class="card-label">Rondas de Frecuencias <span class="badge badge-new">CAFL</span></div>
+    <p class="mod-desc">Recorre una lista de frecuencias, una por paso y en bucle, como rondas de sonido. Exploración sonora experimental: no reemplaza tratamiento médico.</p>
+    <div class="sep"></div>
+
+    <div class="sub-label">Lista</div>
+    <div class="btn-row" id="roundPresets" style="justify-content:flex-start">
+      <button type="button" class="tuning-btn small active" data-round-preset="psoriasis">Psoriasis · 20</button>
+      <button type="button" class="tuning-btn small" data-round-preset="quistes">Quistes fibrosos · 10</button>
+      <button type="button" class="tuning-btn small" data-round-preset="custom">Personalizada</button>
+    </div>
+    <textarea id="roundListInput" class="round-list-input" rows="2" spellcheck="false" autocomplete="off" aria-label="Lista de frecuencias en Hz, separadas por espacios"></textarea>
+    <div class="round-chips" id="roundChips"></div>
+    <div class="ramp-progress"><div class="ramp-progress-bar active" id="roundStepBar"></div></div>
+    <div class="ramp-status" id="roundStatus">20 frecuencias · 30 s por paso</div>
+
+    <div class="sep"></div>
+
+    <div class="mod-grid">
+      <div class="mod-row">
+        <div class="mod-label">Portadora que sigue la lista</div>
+        <div class="btn-row" id="roundTargetRow" style="justify-content:flex-start">
+          <button type="button" class="tuning-btn small active" data-round-target="base">Capa 1 · Base</button>
+          <button type="button" class="tuning-btn small" data-round-target="layer3">Capa 3 · Independiente</button>
+        </div>
+      </div>
+      <div class="mod-row">
+        <div class="mod-header"><div class="mod-label">Tiempo por paso</div><div class="mod-value" id="roundDwellDisplay">30 s</div></div>
+        <input type="range" id="roundDwellSlider" min="5" max="120" step="5" value="30">
+      </div>
+      <div class="mod-row">
+        <div class="exp-row" style="margin-bottom:0">
+          <span class="exp-k">Repetir en bucle</span>
+          <span class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="roundLoopToggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="roundLoopLabel">ON</span>
+          </span>
+        </div>
+        <div class="exp-row" style="margin-bottom:0">
+          <span class="exp-k">Rampa alfa→theta por ronda · 10 → 6 Hz</span>
+          <span class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="roundRampToggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="roundRampLabel">ON</span>
+          </span>
+        </div>
+        <div class="exp-row" style="margin-bottom:0">
+          <span class="exp-k">Ruido pulsante al ritmo del batido</span>
+          <span class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="roundNoiseToggle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            <span class="toggle-lbl" id="roundNoiseLabel">ON</span>
+          </span>
+        </div>
+        <p class="mod-desc">La intensidad del ruido se regula con el deslizador <em>Ruido Rosa</em> de Capas de Modulación.</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="round-start" id="roundStartBtn">Iniciar ronda</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ── FRECUENCIAS INDIVIDUALES (L / R) ── -->
   <div class="card">
     <div class="card-label">Frecuencias Individuales</div>
@@ -934,7 +1008,7 @@ class HemiEngine {
       rampStart: 14, rampEnd: 5, rampDuration: 300,
       pinkVol: 0.2, lfoPeriod: 12, lfoOn: true, amDepth: 0.12, amOn: true,
       layer2On: true, layer2Gain: 0.35, layer3On: true, layer3Gain: 0.5, layer3Carrier: 250, layer3Beat: 4,
-      mode: 'binaural',
+      mode: 'binaural', noiseMod: false,
     };
   }
   getContext() {
@@ -942,11 +1016,12 @@ class HemiEngine {
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
   }
-  smooth(param, v, t) {
+  smooth(param, v, t, dur) {
     const now = t != null ? t : this.getContext().currentTime;
+    const d = dur || 0.015;
     param.cancelScheduledValues(now);
     param.setValueAtTime(param.value, now);
-    param.linearRampToValueAtTime(v, now + 0.015);
+    param.linearRampToValueAtTime(v, now + d);
   }
   get actualBeat() { return this.state.beatFreq; }
   get nyquist() { return this.ctx ? this.ctx.sampleRate / 2 : 22050; }
@@ -1056,7 +1131,7 @@ class HemiEngine {
     this.masterGain.connect(this.outputNode(c));
 
     this.pinkGain = c.createGain();
-    this.pinkGain.gain.setValueAtTime(0.4 * s.pinkVol, t);
+    this.pinkGain.gain.setValueAtTime(0.4 * s.pinkVol * (s.noiseMod ? 0.5 : 1), t);
     this.pinkGain.connect(this.masterGain);
     this.pinkNode = this.createPinkNoise(c);
     this.pinkNode.connect(this.pinkGain);
@@ -1076,6 +1151,11 @@ class HemiEngine {
     this.amGainNode = c.createGain();
     this.amGainNode.gain.setValueAtTime(s.amOn ? s.amDepth : 0, t);
     this.amLFO.connect(this.amGainNode);
+    /* Pulso de ruido: el mismo LFO del batido modula la ganancia del ruido rosa (0 → 2·base) */
+    this.noiseModGain = c.createGain();
+    this.noiseModGain.gain.setValueAtTime(s.noiseMod ? 0.4 * s.pinkVol * 0.5 : 0, t);
+    this.amLFO.connect(this.noiseModGain);
+    if (s.noiseMod) this.noiseModGain.connect(this.pinkGain.gain);
     this.amDCOffset.start(); this.amLFO.start();
 
     /* Ganancias capas 2 y 3 */
@@ -1133,34 +1213,34 @@ class HemiEngine {
     });
     try { if (this.pinkNode && this.pinkNode.stop) this.pinkNode.stop(); } catch (e) {}
     if (this.mediaEl) { try { this.mediaEl.pause(); } catch (e) {} this.mediaEl.srcObject = null; }
-    const nodes = ['masterGain','leftGain','rightGain','leftPan','rightPan','pinkGain','amGainNode','gainL2','gainR2','gainL3','gainR3','lfoGainLow','lfoGainHigh','lfoGainLow2','lfoGainHigh2','pinkNode'];
+    const nodes = ['masterGain','leftGain','rightGain','leftPan','rightPan','pinkGain','amGainNode','noiseModGain','gainL2','gainR2','gainL3','gainR3','lfoGainLow','lfoGainHigh','lfoGainLow2','lfoGainHigh2','pinkNode'];
     nodes.forEach(k => { const n = this[k]; if (n) { try { n.disconnect(); } catch (e) {} } });
     ['leftOsc','rightOsc','leftOsc2','rightOsc2','leftOsc3','rightOsc3','lfoNode','amLFO','amDCOffset', ...nodes].forEach(k => { this[k] = null; });
     this.state.playing = false;
   }
 
-  updateOscFreqs() {
+  updateOscFreqs(glide) {
     if (!this.leftOsc || !this.rightOsc) return;
-    const a = this.ctx ? this.ctx.currentTime : 0, lf = this.lf, hf = this.hf, s = this.state;
-    this.smooth(this.leftOsc.frequency, lf, a);
-    this.smooth(this.rightOsc.frequency, hf, a);
+    const a = this.ctx ? this.ctx.currentTime : 0, lf = this.lf, hf = this.hf, s = this.state, d = glide || 0.015;
+    this.smooth(this.leftOsc.frequency, lf, a, d);
+    this.smooth(this.rightOsc.frequency, hf, a, d);
     if (this.leftOsc2 && this.rightOsc2) {
-      this.smooth(this.leftOsc2.frequency, 2 * lf, a);
-      this.smooth(this.rightOsc2.frequency, 2 * hf, a);
+      this.smooth(this.leftOsc2.frequency, 2 * lf, a, d);
+      this.smooth(this.rightOsc2.frequency, 2 * hf, a, d);
     }
     if (this.leftOsc3 && this.rightOsc3) {
-      this.smooth(this.leftOsc3.frequency, s.layer3Carrier - s.layer3Beat / 2, a);
-      this.smooth(this.rightOsc3.frequency, s.layer3Carrier + s.layer3Beat / 2, a);
+      this.smooth(this.leftOsc3.frequency, s.layer3Carrier - s.layer3Beat / 2, a, d);
+      this.smooth(this.rightOsc3.frequency, s.layer3Carrier + s.layer3Beat / 2, a, d);
     }
-    if (this.amLFO) this.smooth(this.amLFO.frequency, this.actualBeat, a);
+    if (this.amLFO) this.smooth(this.amLFO.frequency, this.actualBeat, a, d);
   }
 
   setBeat(v)    { this.state.beatFreq = Math.max(0.5, Math.min(50, this.beatLimit(this.actualCarrier), v)); if (this.state.playing) this.updateOscFreqs(); this.updateLayerGains(); }
-  setCarrier(v) {
+  setCarrier(v, glide) {
     this.state.carrierFreq = Math.max(FREQ_MIN, Math.min(FREQ_MAX, v));
     const lim = this.beatLimit(this.actualCarrier);
     if (this.state.beatFreq > lim) this.state.beatFreq = lim;
-    if (this.state.playing) this.updateOscFreqs();
+    if (this.state.playing) this.updateOscFreqs(glide);
     this.updateLayerGains();
   }
   setTipo(v) {
@@ -1170,7 +1250,23 @@ class HemiEngine {
     if (this.state.playing) this.updateOscFreqs();
     this.updateLayerGains();
   }
-  setPinkVol(v) { this.state.pinkVol = Math.max(0, Math.min(1, v)); if (this.pinkGain) this.smooth(this.pinkGain.gain, 0.4 * this.state.pinkVol); }
+  setPinkVol(v) {
+    this.state.pinkVol = Math.max(0, Math.min(1, v));
+    const base = 0.4 * this.state.pinkVol, mod = this.state.noiseMod;
+    if (this.pinkGain) this.smooth(this.pinkGain.gain, mod ? base * 0.5 : base);
+    if (this.noiseModGain) this.smooth(this.noiseModGain.gain, mod ? base * 0.5 : 0);
+  }
+  setNoiseMod(on) {
+    on = !!on;
+    if (this.state.noiseMod === on) return;
+    this.state.noiseMod = on;
+    if (!this.noiseModGain || !this.pinkGain) return;
+    const base = 0.4 * this.state.pinkVol, t = this.ctx ? this.ctx.currentTime : 0;
+    if (on) { try { this.noiseModGain.connect(this.pinkGain.gain); } catch (e) {} }
+    else { try { this.noiseModGain.disconnect(this.pinkGain.gain); } catch (e) {} }
+    this.smooth(this.noiseModGain.gain, on ? base * 0.5 : 0, t, 0.05);
+    this.smooth(this.pinkGain.gain, on ? base * 0.5 : base, t, 0.05);
+  }
   setLfoOn(on) {
     this.state.lfoOn = on;
     const a = on ? 2 : 0, b = on ? 4 : 0, t = this.ctx ? this.ctx.currentTime : 0;
@@ -1261,7 +1357,7 @@ class HemiEngine {
     const s = this.state;
     const oc = new OfflineAudioContext(2, Math.floor(44100 * sec), 44100);
     const master = oc.createGain(); master.gain.value = s.volumen; master.connect(oc.destination);
-    const pg = oc.createGain(); pg.gain.value = 0.4 * s.pinkVol; pg.connect(master);
+    const pg = oc.createGain(); pg.gain.value = 0.4 * s.pinkVol * (s.noiseMod ? 0.5 : 1); pg.connect(master);
     const pb = oc.createBufferSource(); pb.buffer = this.generatePinkBuffer(oc, sec); pb.connect(pg); pb.start();
     const pl = oc.createStereoPanner(); pl.pan.value = -1; pl.connect(master);
     const pr = oc.createStereoPanner(); pr.pan.value = 1;  pr.connect(master);
@@ -1271,6 +1367,10 @@ class HemiEngine {
     const am = oc.createOscillator(); am.type = 'sine'; am.frequency.value = this.actualBeat;
     const amg = oc.createGain(); amg.gain.value = s.amOn ? s.amDepth : 0;
     am.connect(amg);
+    if (s.noiseMod) {
+      const nmg = oc.createGain(); nmg.gain.value = 0.4 * s.pinkVol * 0.5;
+      am.connect(nmg); nmg.connect(pg.gain);
+    }
     const l2g = s.layer2On && 2 * (this.actualCarrier + this.actualBeat / 2) < 22050 ? s.layer2Gain * s.layer2Gain : 0;
     const l3g = s.layer3On ? s.layer3Gain * s.layer3Gain : 0;
     const l2l = oc.createGain(); l2l.gain.value = l2g; l2l.connect(gl);
@@ -1311,6 +1411,7 @@ const pct = v => Math.round(v * 100) + '%';
 
 /* ── Notas ───────────────────────────────────────────────── */
 function setCarrierFromUI(hz) {
+  stopRound();
   engine.setCarrier(hz);
   $('manualHz').value = hz.toFixed(1);
   refresh();
@@ -1367,6 +1468,7 @@ $('manualHz').addEventListener('input', e => {
   if (v === null || v <= 0) { $('manualFound').textContent = ''; return; }
   if (engine.state.tipo !== 'senoidal') { engine.setTipo('senoidal'); buildTesla(); }
   if (ui.noteIndex !== null) { ui.noteIndex = null; ui.microIndex = 0; buildNotes(); }
+  stopRound();
   engine.setCarrier(v);
   const car = engine.actualCarrier;
   const n = nearestNote(car, ui.tuning, ui.ref);
@@ -1391,6 +1493,7 @@ function buildTesla() {
     }
     b.innerHTML = html;
     b.addEventListener('click', () => {
+      stopRound();
       engine.setTipo(t.key);
       if (isT) engine.setCarrier(TESLA[t.key]);
       else {
@@ -1407,6 +1510,7 @@ function buildTesla() {
 
 /* ── Batido ──────────────────────────────────────────────── */
 $('beatSlider').addEventListener('input', e => {
+  stopRound();
   if (ui.rampOn) { engine.cancelRamp(); setRampUI(false); $('rampStatus').textContent = 'Inactivo'; $('rampProgressBar').style.width = '0%'; }
   engine.setBeat(parseFloat(e.target.value)); refresh();
 });
@@ -1470,6 +1574,7 @@ function beginRamp() {
   engine.startRamp(rampProgress);
 }
 $('rampToggle').addEventListener('change', e => {
+  if (e.target.checked) stopRound();
   setRampUI(e.target.checked);
   engine.cancelRamp(true);
   if (e.target.checked) {
@@ -1484,6 +1589,7 @@ $('layer2Toggle').addEventListener('change', e => { engine.setLayer2On(e.target.
 $('layer2GainSlider').addEventListener('input', e => { const v = parseFloat(e.target.value); engine.setLayer2Gain(v); $('layer2GainDisplay').textContent = gainLabel(v); });
 $('layer3Toggle').addEventListener('change', e => { engine.setLayer3On(e.target.checked); $('layer3ToggleLabel').textContent = e.target.checked ? 'ON' : 'OFF'; refresh(); });
 $('layer3CarrierSlider').addEventListener('input', e => {
+  stopRound();
   engine.setLayer3Carrier(Math.round(l3SliderToHz(parseFloat(e.target.value)) * 10) / 10);
   $('layer3CarrierNum').value = fmtHzInput(engine.state.layer3Carrier);
   refresh();
@@ -1491,6 +1597,7 @@ $('layer3CarrierSlider').addEventListener('input', e => {
 $('layer3CarrierNum').addEventListener('input', e => {
   const v = parseLocalNumber(e.target.value);
   if (v === null || v <= 0) return;
+  stopRound();
   engine.setLayer3Carrier(v);
   $('layer3CarrierSlider').value = l3HzToSlider(engine.state.layer3Carrier);
   refresh();
@@ -1506,6 +1613,7 @@ $('layer3GainSlider').addEventListener('input', e => { const v = parseFloat(e.ta
 
 /* ── Experimentos (portadoras libres) ────────────────────── */
 document.querySelectorAll('.exp-btn').forEach(b => b.addEventListener('click', () => {
+  stopRound();
   const hz = parseFloat(b.dataset.expHz);
   if (b.dataset.expTarget === 'base') {
     if (engine.state.tipo !== 'senoidal') { engine.setTipo('senoidal'); buildTesla(); }
@@ -1524,6 +1632,161 @@ document.querySelectorAll('.exp-btn').forEach(b => b.addEventListener('click', (
   }
   refresh();
 }));
+
+/* ── Rondas CAFL (listas de frecuencias en bucle) ────────── */
+const ROUND_LISTS = {
+  psoriasis: [60, 64, 96, 100, 104, 112, 152, 304, 664, 728, 786, 800, 880, 1552, 2008, 2128, 2170, 2180, 2489, 2720],
+  quistes: [267, 666, 690, 727, 776, 787, 802, 880, 1384, 1550],
+};
+const ROUND_ALPHA = 10, ROUND_THETA = 6;
+const round = {
+  active: false, preset: 'psoriasis', freqs: ROUND_LISTS.psoriasis.slice(),
+  dwell: 30, loop: true, target: 'base', ramp: true, noiseMod: true,
+  idx: 0, roundNum: 1, stepStart: 0, roundStart: 0, timer: null,
+};
+const roundNow = () => (engine.ctx ? engine.ctx.currentTime : 0);
+const roundFmt = hz => (Number.isInteger(hz) ? String(hz) : String(Math.round(hz * 100) / 100));
+
+function parseHzList(text) {
+  const vals = (text.match(/\d+(?:\.\d+)?/g) || []).map(parseFloat).filter(v => v >= FREQ_MIN && v <= FREQ_MAX);
+  return [...new Set(vals)].slice(0, 64);
+}
+
+function applyRoundFrequency(hz, glide) {
+  if (round.target === 'base') {
+    if (engine.state.tipo !== 'senoidal') { engine.setTipo('senoidal'); buildTesla(); }
+    if (ui.noteIndex !== null) { ui.noteIndex = null; ui.microIndex = 0; buildNotes(); }
+    $('manualFound').textContent = '';
+    engine.setCarrier(hz, glide);
+    $('manualHz').value = fmtHzInput(engine.actualCarrier);
+  } else {
+    if (!engine.state.layer3On) { engine.setLayer3On(true); $('layer3Toggle').checked = true; $('layer3ToggleLabel').textContent = 'ON'; }
+    engine.setLayer3Carrier(hz);
+    $('layer3CarrierNum').value = fmtHzInput(engine.state.layer3Carrier);
+    $('layer3CarrierSlider').value = l3HzToSlider(engine.state.layer3Carrier);
+  }
+}
+
+function renderRoundList() {
+  const box = $('roundChips');
+  box.innerHTML = round.freqs.map((hz, i) => `<button type="button" class="round-chip" data-step="${i}">${roundFmt(hz)}</button>`).join('');
+  box.querySelectorAll('.round-chip').forEach(chip => chip.addEventListener('click', () => {
+    const i = +chip.dataset.step;
+    if (round.active) { round.idx = i; round.stepStart = roundNow(); }
+    applyRoundFrequency(round.freqs[i], 0.15);
+    refresh(); renderRoundState();
+  }));
+}
+
+function roundStatusText() {
+  if (!round.freqs.length) return 'Lista vacía';
+  if (!round.active) return round.freqs.length + ' frecuencias · ' + round.dwell + ' s por paso' + (round.ramp ? ' · α→θ ' + ROUND_ALPHA + '→' + ROUND_THETA + ' Hz' : '');
+  const rem = Math.ceil(Math.max(0, round.dwell - (roundNow() - round.stepStart)));
+  return 'Ronda ' + round.roundNum + ' · Paso ' + (round.idx + 1) + '/' + round.freqs.length + ' · ' +
+    roundFmt(round.freqs[round.idx]) + ' Hz · ' + rem + ' s';
+}
+
+function renderRoundState() {
+  document.querySelectorAll('#roundChips .round-chip').forEach((c, i) => {
+    c.classList.toggle('active', round.active && i === round.idx);
+    c.classList.toggle('done', round.active && i < round.idx);
+  });
+  const p = round.active ? Math.min(1, (roundNow() - round.stepStart) / round.dwell) : 0;
+  $('roundStepBar').style.width = (p * 100) + '%';
+  $('roundStatus').textContent = roundStatusText();
+  $('roundStartBtn').textContent = round.active ? 'Detener ronda' : 'Iniciar ronda';
+  $('roundStartBtn').classList.toggle('running', round.active);
+  document.querySelectorAll('#roundPresets [data-round-preset]').forEach(b => b.classList.toggle('active', b.dataset.roundPreset === round.preset));
+  document.querySelectorAll('#roundTargetRow [data-round-target]').forEach(b => b.classList.toggle('active', b.dataset.roundTarget === round.target));
+}
+
+function startRound() {
+  if (!round.freqs.length) { renderRoundState(); return; }
+  if (ui.rampOn) { setRampUI(false); engine.cancelRamp(true); $('rampStatus').textContent = 'Inactivo'; $('rampProgressBar').style.width = '0%'; }
+  round.active = true; round.idx = 0; round.roundNum = 1;
+  if (round.ramp) engine.setBeat(ROUND_ALPHA);
+  applyRoundFrequency(round.freqs[0], 0.05);
+  engine.setNoiseMod(round.noiseMod);
+  if (!engine.state.playing) startPlayback();
+  if (!engine.state.playing) { round.active = false; engine.setNoiseMod(false); renderRoundState(); return; }
+  round.stepStart = round.roundStart = roundNow();
+  if (round.timer) clearInterval(round.timer);
+  round.timer = setInterval(roundTick, 250);
+  refresh(); renderRoundState();
+}
+
+function stopRound() {
+  if (round.timer) { clearInterval(round.timer); round.timer = null; }
+  const was = round.active;
+  round.active = false;
+  if (engine.state.noiseMod) engine.setNoiseMod(false);
+  if (was) { refresh(); renderRoundState(); }
+}
+
+function finishRound() {
+  if (round.timer) { clearInterval(round.timer); round.timer = null; }
+  round.active = false;
+  if (engine.state.noiseMod) engine.setNoiseMod(false);
+  refresh(); renderRoundState();
+  $('roundStatus').textContent = 'Ronda completa · ' + round.freqs.length + ' frecuencias · quedó en ' + roundFmt(round.freqs[round.idx]) + ' Hz';
+}
+
+function roundTick() {
+  if (!round.active) return;
+  if (!engine.state.playing || !engine.ctx) { stopRound(); return; }
+  const now = roundNow();
+  if (now - round.stepStart >= round.dwell) {
+    let next = round.idx + 1;
+    if (next >= round.freqs.length) {
+      if (!round.loop) { finishRound(); return; }
+      next = 0; round.roundNum++; round.roundStart = now;
+    }
+    round.idx = next; round.stepStart = now;
+    applyRoundFrequency(round.freqs[next], 0.2);
+  }
+  if (round.ramp) {
+    const total = round.freqs.length * round.dwell;
+    const p = Math.min(1, (now - round.roundStart) / total);
+    engine.setBeat(ROUND_ALPHA + (ROUND_THETA - ROUND_ALPHA) * p);
+  }
+  refresh(); renderRoundState();
+}
+
+$('roundStartBtn').addEventListener('click', () => { round.active ? stopRound() : startRound(); });
+document.querySelectorAll('#roundPresets [data-round-preset]').forEach(b => b.addEventListener('click', () => {
+  if (round.active) stopRound();
+  round.preset = b.dataset.roundPreset;
+  if (ROUND_LISTS[round.preset]) { round.freqs = ROUND_LISTS[round.preset].slice(); $('roundListInput').value = round.freqs.join(' '); }
+  round.idx = 0; round.roundNum = 1;
+  renderRoundList(); renderRoundState();
+}));
+$('roundListInput').addEventListener('input', e => {
+  if (round.active) stopRound();
+  round.preset = 'custom'; round.freqs = parseHzList(e.target.value);
+  round.idx = 0; round.roundNum = 1;
+  renderRoundList(); renderRoundState();
+});
+document.querySelectorAll('#roundTargetRow [data-round-target]').forEach(b => b.addEventListener('click', () => {
+  round.target = b.dataset.roundTarget;
+  if (round.active) applyRoundFrequency(round.freqs[round.idx], 0.1);
+  renderRoundState(); refresh();
+}));
+$('roundDwellSlider').addEventListener('input', e => {
+  round.dwell = parseInt(e.target.value, 10);
+  $('roundDwellDisplay').textContent = round.dwell + ' s';
+  if (round.active) round.stepStart = roundNow();
+  renderRoundState();
+});
+$('roundLoopToggle').addEventListener('change', e => { round.loop = e.target.checked; $('roundLoopLabel').textContent = e.target.checked ? 'ON' : 'OFF'; });
+$('roundRampToggle').addEventListener('change', e => {
+  round.ramp = e.target.checked; $('roundRampLabel').textContent = e.target.checked ? 'ON' : 'OFF';
+  if (round.active && round.ramp) { round.roundStart = roundNow(); engine.setBeat(ROUND_ALPHA); }
+  renderRoundState();
+});
+$('roundNoiseToggle').addEventListener('change', e => {
+  round.noiseMod = e.target.checked; $('roundNoiseLabel').textContent = e.target.checked ? 'ON' : 'OFF';
+  if (round.active) engine.setNoiseMod(round.noiseMod);
+});
 
 /* ── Refresco general ────────────────────────────────────── */
 function refresh() {
@@ -1680,6 +1943,7 @@ function startPlayback() {
 function stopPlayback() {
   if (!engine.state.playing) return;
   engine.stop();
+  stopRound();
   $('fabPlay').textContent = '▶';
   if (ui.rampOn) $('rampStatus').textContent = 'Arranca al reproducir';
   refresh(); updateMediaSession(true);
@@ -1706,6 +1970,7 @@ document.addEventListener('visibilitychange', () => {
   if (engine.ctx && engine.ctx.state !== 'running') engine.ctx.resume();
   if (engine.mediaEl && engine.mediaEl.paused) { const p = engine.mediaEl.play(); if (p && p.catch) p.catch(() => {}); }
   if (engine._rampTick) engine._rampTick();
+  if (round.active) roundTick();
   refresh();
 });
 
@@ -1802,6 +2067,8 @@ $('layer3CarrierSlider').value = l3HzToSlider(engine.state.layer3Carrier);
 $('layer2GainDisplay').textContent = gainLabel(engine.state.layer2Gain);
 $('layer3GainDisplay').textContent = gainLabel(engine.state.layer3Gain);
 buildNotes(); buildTesla(); refresh(); sizeVis(); drawVis(); lfoLoop();
+$('roundListInput').value = round.freqs.join(' ');
+renderRoundList(); renderRoundState();
 </script>
 
 <!-- ── PDF Viewer Modal ── -->
